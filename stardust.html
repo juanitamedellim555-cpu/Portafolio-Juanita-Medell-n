@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STARDUST — Luminaria Escultórica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Cinzel:wght@300;400&family=Space+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #000005;
+    --deep: #04020f;
+    --violet: #1a0535;
+    --indigo: #0d0a2e;
+    --silver: #c8c8e0;
+    --pearl: #e8e4f0;
+    --irid-1: #b8a4ff;
+    --irid-2: #7dd4fc;
+    --irid-3: #f0abfc;
+    --irid-4: #34d399;
+    --irid-5: #fbbf24;
+    --glow: rgba(180,140,255,0.15);
+    --glass: rgba(255,255,255,0.04);
+    --glass-border: rgba(255,255,255,0.08);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--void);
+    color: var(--pearl);
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  #cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: white;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    mix-blend-mode: difference;
+    transition: transform 0.1s;
+  }
+  #cursor-ring {
+    position: fixed;
+    width: 40px; height: 40px;
+    border: 1px solid rgba(180,140,255,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.15s ease, width 0.3s, height 0.3s, opacity 0.3s;
+  }
+
+  /* Canvas background */
+  #cosmos-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    overflow: hidden;
+  }
+
+  .saturn-hero {
+    position: absolute;
+    width: 520px; height: 520px;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    animation: floatSlow 12s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes floatSlow {
+    0%,100% { transform: translate(-50%,-50%) translateY(0px) rotate(0deg); }
+    50% { transform: translate(-50%,-50%) translateY(-30px) rotate(2deg); }
+  }
+
+  .hero-narrative {
+    position: relative;
+    z-index: 2;
+    max-width: 700px;
+    text-align: center;
+  }
+
+  .hero-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.5em;
+    color: var(--irid-1);
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fadeUp 1s 0.5s forwards;
+  }
+
+  .hero-quote {
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.9;
+    color: rgba(232,228,240,0.9);
+    min-height: 12rem;
+    text-shadow: 0 0 40px rgba(180,140,255,0.3);
+  }
+
+  .hero-quote .cursor-type {
+    display: inline-block;
+    width: 2px;
+    height: 1.2em;
+    background: var(--irid-1);
+    vertical-align: middle;
+    animation: blink 0.8s infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    animation: fadeIn 2s 4s forwards;
+  }
+
+  .scroll-hint span {
+    font-family: 'Cinzel', serif;
+    font-size: 0.55rem;
+    letter-spacing: 0.4em;
+    color: rgba(200,200,224,0.4);
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, rgba(180,140,255,0.6), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%,100%{transform:scaleY(1); opacity:0.6}
+    50%{transform:scaleY(1.3); opacity:1}
+  }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(20px) }
+    to { opacity:1; transform:translateY(0) }
+  }
+  @keyframes fadeIn {
+    from { opacity:0 }
+    to { opacity:1 }
+  }
+
+  /* ── DIVIDER ── */
+  .cosmic-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--irid-1), var(--irid-2), var(--irid-3), transparent);
+    opacity: 0.3;
+    margin: 0;
+  }
+
+  /* ── GENERAL SECTION STYLES ── */
+  .section-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 8rem 2rem;
+  }
+
+  .section-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.6em;
+    color: var(--irid-1);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 40px; height: 1px;
+    background: var(--irid-1);
+    opacity: 0.5;
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+    margin-bottom: 3rem;
+    background: linear-gradient(135deg, var(--pearl), var(--irid-1), var(--irid-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .section-body {
+    font-size: 1.15rem;
+    line-height: 2;
+    color: rgba(232,228,240,0.7);
+    font-weight: 300;
+  }
+
+  /* ── GLASS CARDS ── */
+  .glass-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(20px);
+    border-radius: 2px;
+    padding: 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .glass-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(180,140,255,0.4), transparent);
+  }
+
+  /* ── CONCEPTO ── */
+  #concepto .section-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+  }
+
+  .concept-phrases {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    margin-top: 3rem;
+  }
+
+  .concept-phrase {
+    font-size: 1.05rem;
+    font-style: italic;
+    color: rgba(180,140,255,0.8);
+    padding-left: 1.5rem;
+    border-left: 1px solid rgba(180,140,255,0.3);
+    line-height: 1.7;
+  }
+
+  .atom-visual {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── FILOSOFIA ── */
+  #filosofia {
+    background: linear-gradient(180deg, transparent, rgba(13,10,46,0.5), transparent);
+  }
+
+  #filosofia .section-inner {
+    text-align: center;
+  }
+
+  .parmenides-quote {
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.8;
+    color: rgba(232,228,240,0.6);
+    max-width: 800px;
+    margin: 0 auto 4rem;
+    text-shadow: 0 0 60px rgba(125,212,252,0.2);
+  }
+
+  .philosophy-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 2rem;
+    margin-top: 4rem;
+    text-align: left;
+  }
+
+  .phil-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    padding: 2.5rem 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.4s, border-color 0.4s;
+  }
+  .phil-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(180,140,255,0.3);
+  }
+  .phil-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, var(--irid-1), var(--irid-2), var(--irid-3));
+    opacity: 0.3;
+  }
+
+  .phil-card h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    color: var(--irid-2);
+    margin-bottom: 1rem;
+  }
+
+  .phil-card p {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: rgba(232,228,240,0.6);
+    font-weight: 300;
+  }
+
+  /* ── NICHO ── */
+  #nicho .section-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+  }
+
+  .nicho-statements {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+
+  .nicho-statement {
+    font-size: 1.1rem;
+    line-height: 1.9;
+    color: rgba(232,228,240,0.65);
+    padding: 2rem;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-left: 1px solid rgba(240,171,252,0.4);
+    font-style: italic;
+  }
+
+  /* ── INTENCION LUMINICA ── */
+  #intencion {
+    background: linear-gradient(180deg, transparent, rgba(26,5,53,0.3), transparent);
+  }
+
+  .light-spectrum {
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, #ff0000,#ff7700,#ffff00,#00ff00,#0000ff,#8b00ff,#ff00ff,#ff0000);
+    border-radius: 2px;
+    margin: 3rem 0;
+    box-shadow: 0 0 30px rgba(255,255,255,0.2);
+    animation: spectrumShift 4s linear infinite;
+  }
+  @keyframes spectrumShift {
+    0%{filter:hue-rotate(0deg)}
+    100%{filter:hue-rotate(360deg)}
+  }
+
+  .light-grid {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+
+  /* ── PROCESO ── */
+  #proceso .section-inner { padding-bottom: 2rem; }
+
+  .process-timeline {
+    position: relative;
+    margin-top: 5rem;
+  }
+
+  .process-line {
+    position: absolute;
+    left: 2.5rem;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--irid-1), var(--irid-2), var(--irid-3), transparent);
+    opacity: 0.3;
+  }
+
+  .phase {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: 3rem;
+    margin-bottom: 6rem;
+    position: relative;
+  }
+
+  .phase-number {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .phase-dot {
+    width: 14px; height: 14px;
+    border: 1px solid var(--irid-1);
+    border-radius: 50%;
+    background: var(--void);
+    box-shadow: 0 0 20px var(--irid-1);
+    flex-shrink: 0;
+    animation: pulseDot 2s ease-in-out infinite;
+  }
+  @keyframes pulseDot {
+    0%,100%{box-shadow:0 0 10px var(--irid-1)}
+    50%{box-shadow:0 0 30px var(--irid-1), 0 0 60px rgba(180,140,255,0.3)}
+  }
+
+  .phase-num-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: rgba(200,200,224,0.3);
+    letter-spacing: 0.2em;
+    writing-mode: vertical-rl;
+  }
+
+  .phase-content { padding-top: 0; }
+
+  .phase-tag {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.5em;
+    color: var(--irid-3);
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .phase-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 300;
+    margin-bottom: 1.5rem;
+    color: var(--pearl);
+  }
+
+  .phase-text {
+    font-size: 1.05rem;
+    line-height: 2;
+    color: rgba(232,228,240,0.6);
+    font-weight: 300;
+    margin-bottom: 2rem;
+  }
+
+  /* Technical diagrams display */
+  .diagram-showcase {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--glass-border);
+    padding: 2rem;
+    margin-top: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .diagram-showcase::before {
+    content: 'PLANOS TÉCNICOS — CORTE LÁSER';
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    color: rgba(180,140,255,0.4);
+    position: absolute;
+    top: 1rem; left: 1rem;
+  }
+
+  /* ── RESULTADO FINAL ── */
+  #resultado {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    background: radial-gradient(ellipse at center, rgba(26,5,53,0.6) 0%, transparent 70%);
+  }
+
+  #resultado .section-inner {
+    text-align: center;
+  }
+
+  .result-piece {
+    position: relative;
+    margin: 4rem auto;
+    width: min(600px, 100%);
+  }
+
+  .measure-badge {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: rgba(180,140,255,0.6);
+    border: 1px solid rgba(180,140,255,0.2);
+    padding: 0.5rem 1.5rem;
+    margin-top: 2rem;
+  }
+
+  /* ── FINALE ── */
+  #finale {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    background: radial-gradient(ellipse at center, rgba(4,2,15,0.9) 0%, var(--void) 80%);
+  }
+
+  .finale-quote {
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 2;
+    color: rgba(232,228,240,0.5);
+    max-width: 600px;
+    margin-bottom: 5rem;
+  }
+
+  .finale-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(4rem, 12vw, 9rem);
+    font-weight: 300;
+    letter-spacing: 0.3em;
+    background: linear-gradient(135deg, var(--silver), white, var(--irid-1), var(--irid-2), var(--silver));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 4s ease-in-out infinite alternate;
+    background-size: 200% 200%;
+  }
+  @keyframes shimmer {
+    0%{background-position:0% 50%}
+    100%{background-position:100% 50%}
+  }
+
+  .finale-sub {
+    font-size: 1rem;
+    font-style: italic;
+    color: rgba(200,200,224,0.4);
+    letter-spacing: 0.15em;
+    margin-top: 2rem;
+    font-weight: 300;
+  }
+
+  /* scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* nav */
+  nav {
+    position: fixed;
+    top: 2rem; right: 2rem;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: flex-end;
+  }
+  nav a {
+    font-family: 'Cinzel', serif;
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    color: rgba(200,200,224,0.3);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  nav a:hover { color: rgba(180,140,255,0.8); }
+
+  /* logo */
+  .nav-logo {
+    position: fixed;
+    top: 2rem; left: 2rem;
+    z-index: 100;
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    color: rgba(200,200,224,0.3);
+    text-transform: uppercase;
+  }
+
+  /* iridescent shimmer on text */
+  .irid-text {
+    background: linear-gradient(90deg, var(--irid-1), var(--irid-2), var(--irid-3), var(--irid-1));
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: iridShift 3s linear infinite;
+  }
+  @keyframes iridShift {
+    0%{background-position:0% center}
+    100%{background-position:200% center}
+  }
+
+  /* responsive */
+  @media (max-width: 768px) {
+    #concepto .section-inner,
+    #nicho .section-inner { grid-template-columns: 1fr; gap: 3rem; }
+    .philosophy-grid { grid-template-columns: 1fr; }
+    .light-grid { grid-template-columns: 1fr; }
+    .phase { grid-template-columns: 4rem 1fr; gap: 1.5rem; }
+    .saturn-hero { width: 300px; height: 300px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="cosmos-canvas"></canvas>
+
+<div class="nav-logo">STARDUST</div>
+<nav>
+  <a href="#hero">Inicio</a>
+  <a href="#concepto">Concepto</a>
+  <a href="#filosofia">Filosofía</a>
+  <a href="#proceso">Proceso</a>
+  <a href="#resultado">La Pieza</a>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <svg class="saturn-hero" viewBox="0 0 520 520" fill="none" xmlns="http://www.w3.org/2000/svg" opacity="0.12">
+    <ellipse cx="260" cy="260" rx="110" ry="110" fill="url(#satGrad)"/>
+    <ellipse cx="260" cy="275" rx="200" ry="40" stroke="url(#ringGrad)" stroke-width="12" fill="none" opacity="0.7"/>
+    <ellipse cx="260" cy="275" rx="165" ry="30" stroke="url(#ringGrad2)" stroke-width="6" fill="none" opacity="0.5"/>
+    <ellipse cx="260" cy="275" rx="230" ry="48" stroke="url(#ringGrad3)" stroke-width="4" fill="none" opacity="0.3"/>
+    <defs>
+      <radialGradient id="satGrad" cx="40%" cy="35%">
+        <stop offset="0%" stop-color="#c8a0ff"/>
+        <stop offset="100%" stop-color="#1a0535"/>
+      </radialGradient>
+      <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="transparent"/>
+        <stop offset="20%" stop-color="#b8a4ff"/>
+        <stop offset="50%" stop-color="#7dd4fc"/>
+        <stop offset="80%" stop-color="#f0abfc"/>
+        <stop offset="100%" stop-color="transparent"/>
+      </linearGradient>
+      <linearGradient id="ringGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="transparent"/>
+        <stop offset="30%" stop-color="#34d399"/>
+        <stop offset="70%" stop-color="#fbbf24"/>
+        <stop offset="100%" stop-color="transparent"/>
+      </linearGradient>
+      <linearGradient id="ringGrad3" x1="100%" y1="0%" x2="0%" y2="0%">
+        <stop offset="0%" stop-color="transparent"/>
+        <stop offset="30%" stop-color="#b8a4ff"/>
+        <stop offset="70%" stop-color="#7dd4fc"/>
+        <stop offset="100%" stop-color="transparent"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="hero-narrative">
+    <p class="hero-label">Luminaria Escultórica — 2025</p>
+    <div class="hero-quote" id="typing-quote"></div>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span>Explorar</span>
+  </div>
+</section>
+
+<div class="cosmic-divider"></div>
+
+<!-- ── CONCEPTO ── -->
+<section id="concepto">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-label">Origen del Concepto</p>
+      <h2 class="section-title">La indestructibilidad<br>de la materia.</h2>
+      <p class="section-body">
+        El proyecto nace de una investigación sobre la permanencia de la materia en el universo. 
+        Nada desaparece. Todo se transforma, migra, se convierte en otra cosa. 
+        La energía adopta nuevas formas, la luz conserva su memoria, el polvo de estrellas 
+        viaja por el cosmos durante eones hasta convertirse en vida.
+      </p>
+      <div class="concept-phrases">
+        <p class="concept-phrase">"La materia no desaparece. Solo cambia de estado."</p>
+        <p class="concept-phrase">"Todo lo que existe continúa transformándose."</p>
+        <p class="concept-phrase">"La luz también conserva memoria."</p>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="atom-visual">
+        <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:400px">
+          <defs>
+            <radialGradient id="coreGrad" cx="50%" cy="50%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+              <stop offset="40%" stop-color="#b8a4ff" stop-opacity="0.6"/>
+              <stop offset="100%" stop-color="#1a0535" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="glow2">
+              <feGaussianBlur stdDeviation="4" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <!-- Orbits -->
+          <ellipse cx="200" cy="200" rx="160" ry="60" stroke="#b8a4ff" stroke-width="0.5" fill="none" opacity="0.3" transform="rotate(-30 200 200)"/>
+          <ellipse cx="200" cy="200" rx="160" ry="60" stroke="#7dd4fc" stroke-width="0.5" fill="none" opacity="0.3" transform="rotate(30 200 200)"/>
+          <ellipse cx="200" cy="200" rx="160" ry="60" stroke="#f0abfc" stroke-width="0.5" fill="none" opacity="0.3" transform="rotate(90 200 200)"/>
+          <!-- Electrons -->
+          <circle r="5" fill="#b8a4ff" filter="url(#glow2)" opacity="0.8">
+            <animateMotion dur="4s" repeatCount="indefinite">
+              <mpath href="#orb1"/>
+            </animateMotion>
+          </circle>
+          <path id="orb1" d="M 40 200 A 160 60 0 1 1 360 200 A 160 60 0 1 1 40 200" transform="rotate(-30 200 200)" fill="none"/>
+          <circle r="4" fill="#7dd4fc" filter="url(#glow2)" opacity="0.8">
+            <animateMotion dur="6s" repeatCount="indefinite">
+              <mpath href="#orb2"/>
+            </animateMotion>
+          </circle>
+          <path id="orb2" d="M 40 200 A 160 60 0 1 1 360 200 A 160 60 0 1 1 40 200" transform="rotate(30 200 200)" fill="none"/>
+          <circle r="4" fill="#f0abfc" filter="url(#glow2)" opacity="0.8">
+            <animateMotion dur="5s" repeatCount="indefinite">
+              <mpath href="#orb3"/>
+            </animateMotion>
+          </circle>
+          <path id="orb3" d="M 40 200 A 160 60 0 1 1 360 200 A 160 60 0 1 1 40 200" transform="rotate(90 200 200)" fill="none"/>
+          <!-- Core -->
+          <circle cx="200" cy="200" r="30" fill="url(#coreGrad)"/>
+          <circle cx="200" cy="200" r="12" fill="white" opacity="0.9"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="cosmic-divider"></div>
+
+<!-- ── FILOSOFIA ── -->
+<section id="filosofia">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-label">Investigación Filosófica</p>
+      <h2 class="section-title">Parménides &<br>El Ser Eterno</h2>
+      <p class="parmenides-quote">
+        "El ser es, el no ser no es.<br>
+        Lo que existe no puede dejar de existir.<br>
+        La realidad es una, eterna, inmutable."
+      </p>
+    </div>
+    <div class="philosophy-grid reveal">
+      <div class="phil-card">
+        <h3>Existencia</h3>
+        <p>Todo lo que existe es indestructible en esencia. La materia que compone las estrellas es la misma que nos constituye. Somos el universo contemplándose a sí mismo.</p>
+      </div>
+      <div class="phil-card">
+        <h3>Permanencia</h3>
+        <p>Lo que llamamos muerte es solo transformación. Los átomos de carbono en nuestro cuerpo fueron forjados en el corazón de estrellas hace miles de millones de años.</p>
+      </div>
+      <div class="phil-card">
+        <h3>Lo Eterno</h3>
+        <p>La luz que atraviesa STARDUST no desaparece — se convierte en color, en atmósfera, en emoción. La experiencia lumínica es también materia que persiste.</p>
+      </div>
+    </div>
+
+    <!-- Saturn decorative -->
+    <div style="text-align:center; margin-top:6rem;" class="reveal">
+      <svg viewBox="0 0 600 200" style="width:100%;max-width:600px;opacity:0.25">
+        <ellipse cx="300" cy="100" rx="65" ry="65" fill="url(#sg2)"/>
+        <ellipse cx="300" cy="115" rx="160" ry="28" stroke="url(#rg2)" stroke-width="8" fill="none"/>
+        <ellipse cx="300" cy="115" rx="130" ry="20" stroke="url(#rg3)" stroke-width="4" fill="none"/>
+        <defs>
+          <radialGradient id="sg2" cx="35%" cy="35%">
+            <stop offset="0%" stop-color="#c8c8e0"/>
+            <stop offset="100%" stop-color="#0d0a2e"/>
+          </radialGradient>
+          <linearGradient id="rg2" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="transparent"/>
+            <stop offset="25%" stop-color="#b8a4ff"/>
+            <stop offset="75%" stop-color="#7dd4fc"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </linearGradient>
+          <linearGradient id="rg3" x1="100%" y1="0%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="transparent"/>
+            <stop offset="25%" stop-color="#f0abfc"/>
+            <stop offset="75%" stop-color="#34d399"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<div class="cosmic-divider"></div>
+
+<!-- ── NICHO ── -->
+<section id="nicho">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-label">Nicho / Usuario</p>
+      <h2 class="section-title">Para quienes<br>habitan la luz.</h2>
+      <div class="nicho-statements">
+        <div class="nicho-statement">"Diseñada para artistas, personas sensibles y seres contemplativos que buscan conectar con su ser y con su estar."</div>
+        <div class="nicho-statement">"Para quienes ven profundidad más allá de algo palpado."</div>
+        <div class="nicho-statement">"Una pieza creada para transformar la luz en experiencia emocional."</div>
+      </div>
+    </div>
+    <div class="reveal">
+      <svg viewBox="0 0 400 500" style="width:100%;max-width:400px;opacity:0.7">
+        <defs>
+          <radialGradient id="roomGrad" cx="50%" cy="30%">
+            <stop offset="0%" stop-color="#b8a4ff" stop-opacity="0.4"/>
+            <stop offset="70%" stop-color="#0d0a2e" stop-opacity="0.8"/>
+            <stop offset="100%" stop-color="#000005" stop-opacity="1"/>
+          </radialGradient>
+          <filter id="softGlow">
+            <feGaussianBlur stdDeviation="8" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <rect width="400" height="500" fill="url(#roomGrad)"/>
+        <!-- Rainbow projections on ceiling/wall -->
+        <ellipse cx="200" cy="80" rx="80" ry="25" fill="none" stroke="#ff0000" stroke-width="2" opacity="0.3"/>
+        <ellipse cx="200" cy="80" rx="95" ry="30" fill="none" stroke="#ffa500" stroke-width="1.5" opacity="0.25"/>
+        <ellipse cx="200" cy="80" rx="110" ry="35" fill="none" stroke="#00ff88" stroke-width="1.5" opacity="0.2"/>
+        <ellipse cx="200" cy="80" rx="125" ry="40" fill="none" stroke="#0088ff" stroke-width="1.5" opacity="0.2"/>
+        <ellipse cx="200" cy="80" rx="140" ry="45" fill="none" stroke="#cc00ff" stroke-width="1.5" opacity="0.15"/>
+        <!-- Luminaria suspended -->
+        <line x1="200" y1="0" x2="200" y2="180" stroke="rgba(200,200,224,0.2)" stroke-width="0.5"/>
+        <circle cx="200" cy="200" r="40" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+        <circle cx="200" cy="200" r="28" fill="rgba(255,255,255,0.05)" filter="url(#softGlow)"/>
+        <!-- Figure -->
+        <ellipse cx="160" cy="440" rx="18" ry="6" fill="rgba(255,255,255,0.05)"/>
+        <rect x="153" y="340" width="14" height="100" rx="7" fill="rgba(200,200,224,0.15)"/>
+        <circle cx="160" cy="325" r="16" fill="rgba(200,200,224,0.1)"/>
+        <!-- Light beam -->
+        <path d="M 200 200 L 100 450 L 220 450 Z" fill="url(#beamGrad)" opacity="0.1"/>
+        <defs>
+          <linearGradient id="beamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="white" stop-opacity="0.8"/>
+            <stop offset="100%" stop-color="white" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<div class="cosmic-divider"></div>
+
+<!-- ── INTENCIÓN LUMÍNICA ── -->
+<section id="intencion">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-label">Intención Lumínica</p>
+      <h2 class="section-title">La luz como<br>fenómeno cósmico.</h2>
+      <p class="section-body">
+        STARDUST fue concebida para trabajar con luz solar como fuente primaria. 
+        Al atravesar el acrílico tornasol holográfico, la luz natural se descompone 
+        en espectros que evocan nebulosas, auroras y fenómenos astronómicos. 
+        Cada hora del día produce una atmósfera diferente.
+      </p>
+    </div>
+
+    <div class="light-spectrum reveal"></div>
+
+    <div class="light-grid reveal">
+      <div class="glass-card">
+        <h3 style="font-family:'Cinzel',serif;font-size:0.7rem;letter-spacing:0.3em;color:var(--irid-2);margin-bottom:1.2rem">LUZ NATURAL</h3>
+        <p class="section-body" style="font-size:0.95rem">
+          La luz solar penetra el material tornasol y se descompone en refracciones 
+          iridiscentes que se proyectan sobre paredes, techos y suelos. 
+          El espectro cambia con la posición del sol, generando una instalación lumínica viva.
+        </p>
+      </div>
+      <div class="glass-card">
+        <h3 style="font-family:'Cinzel',serif;font-size:0.7rem;letter-spacing:0.3em;color:var(--irid-3);margin-bottom:1.2rem">LUZ ARTIFICIAL</h3>
+        <p class="section-body" style="font-size:0.95rem">
+          Cuando la luz natural no está disponible, una fuente artificial suplente 
+          mantiene la experiencia lumínica activa. La pieza nunca pierde su carácter 
+          especular. La experiencia sensorial es continua, independiente del entorno.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="cosmic-divider"></div>
+
+<!-- ── PROCESO ── -->
+<section id="proceso">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-label">Proceso Creativo</p>
+      <h2 class="section-title">De la mano<br>a la estrella.</h2>
+    </div>
+
+    <div class="process-timeline reveal">
+      <div class="process-line"></div>
+
+      <!-- FASE 1 -->
+      <div class="phase">
+        <div class="phase-number">
+          <div class="phase-dot" style="border-color:var(--irid-1);box-shadow:0 0 20px var(--irid-1)"></div>
+          <span class="phase-num-text">FASE 01</span>
+        </div>
+        <div class="phase-content">
+          <span class="phase-tag">Primera Versión</span>
+          <h3 class="phase-title">El gesto inicial</h3>
+          <p class="phase-text">
+            "La primera versión nace desde lo manual, explorando la forma mediante 
+            cartón y procesos intuitivos." El objeto comienza como un acto de escucha: 
+            las manos que cortan, doblan, ensamblan sin certeza del resultado. 
+            Los errores son también forma. Las pruebas estructurales revelan 
+            la lógica interna de la pieza.
+          </p>
+          <div class="glass-card" style="padding:2rem">
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center">
+              <svg viewBox="0 0 120 80" style="width:120px;opacity:0.5">
+                <rect x="10" y="20" width="100" height="50" fill="none" stroke="rgba(200,200,224,0.4)" stroke-width="1" stroke-dasharray="4,2"/>
+                <rect x="20" y="10" width="80" height="60" fill="none" stroke="rgba(200,200,224,0.2)" stroke-width="0.5" stroke-dasharray="2,3"/>
+                <line x1="10" y1="70" x2="110" y2="20" stroke="rgba(180,140,255,0.3)" stroke-width="0.5"/>
+                <line x1="10" y1="20" x2="110" y2="70" stroke="rgba(125,212,252,0.3)" stroke-width="0.5"/>
+                <text x="35" y="50" fill="rgba(200,200,224,0.3)" font-size="8" font-family="monospace">CARTÓN · V1</text>
+              </svg>
+              <div style="font-size:0.85rem;line-height:1.8;color:rgba(200,200,224,0.4);font-style:italic;flex:1;min-width:200px">
+                Estructura artesanal — Exploración de la forma<br>
+                Ensamblaje experimental — Pruebas estructurales
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FASE 2 -->
+      <div class="phase">
+        <div class="phase-number">
+          <div class="phase-dot" style="border-color:var(--irid-2);box-shadow:0 0 20px var(--irid-2)"></div>
+          <span class="phase-num-text">FASE 02</span>
+        </div>
+        <div class="phase-content">
+          <span class="phase-tag" style="color:var(--irid-2)">Exploración Formal</span>
+          <h3 class="phase-title">La órbita como lenguaje</h3>
+          <p class="phase-text">
+            Los estudios geométricos revelan que la forma buscada ya existía en el cosmos: 
+            las órbitas planetarias, los anillos de Saturno, la distribución de cuerpos 
+            celestes en un sistema solar. La luminaria comienza a adoptar 
+            una estética cósmica y escultórica.
+          </p>
+          <div class="glass-card" style="padding:2rem">
+            <svg viewBox="0 0 300 120" style="width:100%;max-width:300px;opacity:0.6">
+              <!-- Saturn-like forms evolving -->
+              <circle cx="60" cy="60" r="25" fill="none" stroke="rgba(125,212,252,0.5)" stroke-width="1"/>
+              <ellipse cx="60" cy="70" rx="45" ry="10" fill="none" stroke="rgba(125,212,252,0.3)" stroke-width="0.8"/>
+              <text x="40" y="100" fill="rgba(200,200,224,0.3)" font-size="6" font-family="monospace">ESTUDIO 01</text>
+              <circle cx="160" cy="60" r="30" fill="none" stroke="rgba(180,140,255,0.5)" stroke-width="1"/>
+              <ellipse cx="160" cy="72" rx="55" ry="14" fill="none" stroke="rgba(180,140,255,0.3)" stroke-width="0.8"/>
+              <ellipse cx="160" cy="68" rx="42" ry="9" fill="none" stroke="rgba(180,140,255,0.2)" stroke-width="0.5"/>
+              <text x="138" y="100" fill="rgba(200,200,224,0.3)" font-size="6" font-family="monospace">ESTUDIO 02</text>
+              <circle cx="255" cy="60" r="28" fill="none" stroke="rgba(240,171,252,0.5)" stroke-width="1"/>
+              <ellipse cx="255" cy="70" rx="50" ry="12" fill="none" stroke="rgba(240,171,252,0.4)" stroke-width="1"/>
+              <ellipse cx="255" cy="65" rx="38" ry="7" fill="none" stroke="rgba(240,171,252,0.25)" stroke-width="0.5"/>
+              <text x="232" y="100" fill="rgba(200,200,224,0.3)" font-size="6" font-family="monospace">ESTUDIO 03</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- FASE 3 -->
+      <div class="phase">
+        <div class="phase-number">
+          <div class="phase-dot" style="border-color:var(--irid-3);box-shadow:0 0 20px var(--irid-3)"></div>
+          <span class="phase-num-text">FASE 03</span>
+        </div>
+        <div class="phase-content">
+          <span class="phase-tag" style="color:var(--irid-3)">Transición a Acrílico</span>
+          <h3 class="phase-title">La precisión del corte</h3>
+          <p class="phase-text">
+            "El objeto deja de ser únicamente artesanal y comienza a dialogar con 
+            procesos contemporáneos de fabricación." El diseño digital permite 
+            parametrizar la forma, planificar el corte láser y serializar 
+            los módulos que componen la pieza.
+          </p>
+          <div class="diagram-showcase">
+            <div style="padding-top:2rem">
+              <svg viewBox="0 0 500 280" style="width:100%;opacity:0.7">
+                <!-- Replicating the technical drawings from the uploaded images -->
+                <!-- Main circle (base ring) -->
+                <circle cx="140" cy="140" r="100" fill="none" stroke="rgba(180,140,255,0.5)" stroke-width="1"/>
+                <circle cx="140" cy="140" r="85" fill="none" stroke="rgba(180,140,255,0.3)" stroke-width="0.5"/>
+                <!-- Arc pieces (like the uploaded technical plans) -->
+                <path d="M 290 40 A 40 40 0 1 1 370 40" fill="none" stroke="rgba(125,212,252,0.6)" stroke-width="1.2"/>
+                <path d="M 295 35" fill="none"/>
+                <path d="M 290 90 A 36 36 0 1 1 362 90" fill="none" stroke="rgba(125,212,252,0.5)" stroke-width="1"/>
+                <path d="M 290 140 A 30 30 0 1 1 350 140" fill="none" stroke="rgba(125,212,252,0.4)" stroke-width="1"/>
+                <path d="M 290 190 A 24 24 0 1 1 338 190" fill="none" stroke="rgba(125,212,252,0.35)" stroke-width="1"/>
+                <path d="M 290 240 A 20 20 0 1 1 330 240" fill="none" stroke="rgba(125,212,252,0.3)" stroke-width="1"/>
+                <!-- dimension lines -->
+                <line x1="290" y1="30" x2="290" y2="50" stroke="rgba(180,140,255,0.3)" stroke-width="0.5" stroke-dasharray="2,2"/>
+                <line x1="370" y1="30" x2="370" y2="50" stroke="rgba(180,140,255,0.3)" stroke-width="0.5" stroke-dasharray="2,2"/>
+                <line x1="290" y1="40" x2="370" y2="40" stroke="rgba(180,140,255,0.4)" stroke-width="0.5" marker-start="url(#arr)" marker-end="url(#arr)"/>
+                <text x="310" y="36" fill="rgba(125,212,252,0.5)" font-size="7" font-family="monospace">300mm ø</text>
+                <defs>
+                  <marker id="arr" markerWidth="4" markerHeight="4" refX="2" refY="2" orient="auto">
+                    <path d="M0,0 L4,2 L0,4 Z" fill="rgba(180,140,255,0.4)"/>
+                  </marker>
+                </defs>
+                <text x="20" y="260" fill="rgba(200,200,224,0.25)" font-size="6" font-family="monospace">luminaria.2.0 8MM · CORTE LÁSER · ACRÍLICO TORNASOL</text>
+              </svg>
+            </div>
+          </div>
+          <!-- Circular piece diagrams -->
+          <div style="margin-top:2rem">
+            <svg viewBox="0 0 500 200" style="width:100%;opacity:0.6">
+              <!-- Replicate the circular interlocking pieces from uploaded image -->
+              <g transform="translate(40,50)">
+                <circle r="38" fill="none" stroke="rgba(180,140,255,0.5)" stroke-width="0.8"/>
+                <path d="M -15,-38 L -15,-15 L 15,-15 L 15,-38" fill="none" stroke="rgba(180,140,255,0.6)" stroke-width="0.8"/>
+                <path d="M -38,-8 L -15,-8 L -15,8 L -38,8" fill="none" stroke="rgba(180,140,255,0.6)" stroke-width="0.8"/>
+              </g>
+              <g transform="translate(130,50)">
+                <circle r="38" fill="none" stroke="rgba(125,212,252,0.5)" stroke-width="0.8"/>
+                <path d="M -8,-38 L -8,-10 L 8,-10 L 8,-38" fill="none" stroke="rgba(125,212,252,0.6)" stroke-width="0.8"/>
+                <path d="M -38,-8 L -10,-8 L -10,8 L -38,8" fill="none" stroke="rgba(125,212,252,0.6)" stroke-width="0.8"/>
+                <path d="M 10,-15 L 10,-38" fill="none" stroke="rgba(125,212,252,0.4)" stroke-width="0.8"/>
+              </g>
+              <g transform="translate(220,50)">
+                <circle r="38" fill="none" stroke="rgba(240,171,252,0.5)" stroke-width="0.8"/>
+                <path d="M -5,-38 L -5,-5 L 5,-5 L 5,-38" fill="none" stroke="rgba(240,171,252,0.6)" stroke-width="0.8"/>
+                <path d="M -38,-8 L -5,-8 L -5,8 L -38,8" fill="none" stroke="rgba(240,171,252,0.6)" stroke-width="0.8"/>
+                <path d="M 5,-8 L 38,-8 L 38,8 L 5,8" fill="none" stroke="rgba(240,171,252,0.4)" stroke-width="0.8"/>
+              </g>
+              <g transform="translate(320,50)">
+                <circle r="32" fill="none" stroke="rgba(52,211,153,0.5)" stroke-width="0.8"/>
+                <path d="M -5,-32 L -5,-5 L 5,-5 L 5,-32" fill="none" stroke="rgba(52,211,153,0.6)" stroke-width="0.8"/>
+                <path d="M -32,-8 L -5,-8 L -5,8 L -32,8" fill="none" stroke="rgba(52,211,153,0.6)" stroke-width="0.8"/>
+              </g>
+              <g transform="translate(400,50)">
+                <circle r="28" fill="none" stroke="rgba(251,191,36,0.5)" stroke-width="0.8"/>
+                <path d="M -5,-28 L -5,-5 L 5,-5 L 5,-28" fill="none" stroke="rgba(251,191,36,0.6)" stroke-width="0.8"/>
+                <path d="M -28,-6 L -5,-6 L -5,6 L -28,6" fill="none" stroke="rgba(251,191,36,0.6)" stroke-width="0.8"/>
+                <path d="M 5,-6 L 28,-6 L 28,6 L 5,6" fill="none" stroke="rgba(251,191,36,0.4)" stroke-width="0.8"/>
+              </g>
+              <text x="10" y="115" fill="rgba(200,200,224,0.2)" font-size="6" font-family="monospace">MÓDULOS CIRCULARES · SISTEMA DE ENSAMBLAJE MODULAR · SERIALIZACIÓN</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- FASE 4 -->
+      <div class="phase">
+        <div class="phase-number">
+          <div class="phase-dot" style="border-color:#fbbf24;box-shadow:0 0 20px #fbbf24"></div>
+          <span class="phase-num-text">FASE 04</span>
+        </div>
+        <div class="phase-content">
+          <span class="phase-tag" style="color:#fbbf24">Material Final</span>
+          <h3 class="phase-title">Acrílico tornasol:<br>materia que respira luz.</h3>
+          <p class="phase-text">
+            La luminaria se construye en acrílico translúcido de 8 mm con acabado 
+            tornasol holográfico. Las piezas se ensamblan mediante corte láser 
+            y adhesivo tornasol. El material no solo transmite la luz — 
+            la transforma en espectro visible.
+          </p>
+          <div class="glass-card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:2rem;padding:2rem">
+            <div>
+              <div style="font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--irid-1);letter-spacing:0.2em;margin-bottom:0.8rem">MATERIAL</div>
+              <div style="font-size:0.9rem;color:rgba(200,200,224,0.6);line-height:1.7">Acrílico translúcido<br>8 mm de espesor<br>Acabado tornasol</div>
+            </div>
+            <div>
+              <div style="font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--irid-2);letter-spacing:0.2em;margin-bottom:0.8rem">TÉCNICA</div>
+              <div style="font-size:0.9rem;color:rgba(200,200,224,0.6);line-height:1.7">Corte láser<br>Ensamblaje modular<br>Adhesivo tornasol</div>
+            </div>
+            <div>
+              <div style="font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--irid-3);letter-spacing:0.2em;margin-bottom:0.8rem">MEDIDAS</div>
+              <div style="font-size:0.9rem;color:rgba(200,200,224,0.6);line-height:1.7">Diámetro anillo<br>base principal:<br><strong style="color:var(--pearl)">30 cm</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="cosmic-divider"></div>
+
+<!-- ── RESULTADO FINAL ── -->
+<section id="resultado">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center">
+      <p class="section-label" style="justify-content:center">
+        <span style="width:40px;height:1px;background:var(--irid-1);display:inline-block;opacity:0.5"></span>
+        Resultado Final
+        <span style="width:40px;height:1px;background:var(--irid-1);display:inline-block;opacity:0.5"></span>
+      </p>
+      <h2 class="section-title" style="text-align:center">STARDUST<br><span style="font-size:0.5em;letter-spacing:0.3em">Luminaria Escultórica</span></h2>
+      <p class="section-body" style="max-width:600px;margin:0 auto 3rem;text-align:center">
+        Un objeto que no ilumina el espacio — lo transforma. 
+        Cada reflejo es una nebulosa en miniatura. 
+        Cada refracción, un fenómeno astronómico doméstico.
+      </p>
+    </div>
+
+    <div class="result-piece reveal">
+      <!-- Artistic render of the final luminaire -->
+      <svg viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:600px;margin:0 auto;display:block">
+        <defs>
+          <radialGradient id="bgGlow" cx="50%" cy="50%">
+            <stop offset="0%" stop-color="#b8a4ff" stop-opacity="0.15"/>
+            <stop offset="60%" stop-color="#7dd4fc" stop-opacity="0.05"/>
+            <stop offset="100%" stop-color="transparent" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="pieceGlow" cx="50%" cy="40%">
+            <stop offset="0%" stop-color="white" stop-opacity="0.8"/>
+            <stop offset="40%" stop-color="#b8a4ff" stop-opacity="0.4"/>
+            <stop offset="100%" stop-color="transparent" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="mainGlow">
+            <feGaussianBlur stdDeviation="12" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="haloGlow">
+            <feGaussianBlur stdDeviation="6" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        
+        <!-- Background glow -->
+        <circle cx="300" cy="300" r="250" fill="url(#bgGlow)"/>
+        
+        <!-- Hanging wire -->
+        <line x1="300" y1="0" x2="300" y2="200" stroke="rgba(200,200,224,0.2)" stroke-width="0.8"/>
+        
+        <!-- Rainbow projections (ceiling effect) -->
+        <ellipse cx="300" cy="80" rx="120" ry="20" fill="none" stroke="url(#rainbowGrad)" stroke-width="3" opacity="0.4" filter="url(#haloGlow)"/>
+        <ellipse cx="300" cy="80" rx="160" ry="28" fill="none" stroke="url(#rainbowGrad2)" stroke-width="2" opacity="0.2"/>
+        <ellipse cx="300" cy="80" rx="200" ry="36" fill="none" stroke="url(#rainbowGrad3)" stroke-width="1.5" opacity="0.15"/>
+        
+        <!-- Main ring (Saturn-like) -->
+        <ellipse cx="300" cy="330" rx="160" ry="32" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="8" filter="url(#haloGlow)" opacity="0.6"/>
+        <ellipse cx="300" cy="330" rx="160" ry="32" fill="none" stroke="url(#iridRing)" stroke-width="6"/>
+        
+        <!-- Second ring -->
+        <ellipse cx="300" cy="330" rx="125" ry="22" fill="none" stroke="url(#iridRing2)" stroke-width="4" opacity="0.7"/>
+        
+        <!-- Circular acrylic pieces arranged spherically -->
+        <!-- Top cluster -->
+        <circle cx="300" cy="235" r="28" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.3)" stroke-width="1" filter="url(#haloGlow)"/>
+        <path d="M 285 235 A 15 15 0 0 1 315 235" fill="none" stroke="rgba(180,140,255,0.8)" stroke-width="2"/>
+        
+        <circle cx="260" cy="255" r="24" fill="rgba(180,140,255,0.08)" stroke="rgba(180,140,255,0.4)" stroke-width="1" filter="url(#haloGlow)"/>
+        <path d="M 248 252 A 12 12 0 0 1 272 252" fill="none" stroke="rgba(125,212,252,0.9)" stroke-width="2"/>
+        
+        <circle cx="340" cy="255" r="24" fill="rgba(125,212,252,0.08)" stroke="rgba(125,212,252,0.4)" stroke-width="1" filter="url(#haloGlow)"/>
+        <path d="M 328 252 A 12 12 0 0 1 352 252" fill="none" stroke="rgba(240,171,252,0.9)" stroke-width="2"/>
+        
+        <!-- Middle cluster -->
+        <circle cx="245" cy="300" r="26" fill="rgba(240,171,252,0.06)" stroke="rgba(240,171,252,0.5)" stroke-width="1" filter="url(#haloGlow)"/>
+        <path d="M 232 298 A 13 13 0 0 1 258 298" fill="none" stroke="rgba(52,211,153,0.9)" stroke-width="2"/>
+        
+        <circle cx="355" cy="300" r="26" fill="rgba(52,211,153,0.06)" stroke="rgba(52,211,153,0.5)" stroke-width="1" filter="url(#haloGlow)"/>
+        <path d="M 342 298 A 13 13 0 0 1 368 298" fill="none" stroke="rgba(251,191,36,0.9)" stroke-width="2"/>
+        
+        <circle cx="275" cy="285" r="22" fill="rgba(251,191,36,0.06)" stroke="rgba(251,191,36,0.4)" stroke-width="1" filter="url(#haloGlow)"/>
+        <circle cx="325" cy="285" r="22" fill="rgba(255,100,200,0.06)" stroke="rgba(255,100,200,0.4)" stroke-width="1" filter="url(#haloGlow)"/>
+        
+        <!-- Bottom cluster -->
+        <circle cx="265" cy="355" r="26" fill="rgba(180,140,255,0.08)" stroke="rgba(180,140,255,0.4)" stroke-width="1" filter="url(#haloGlow)"/>
+        <path d="M 252 357 A 13 13 0 1 1 278 357" fill="none" stroke="rgba(125,212,252,0.8)" stroke-width="1.5"/>
+        
+        <circle cx="335" cy="355" r="26" fill="rgba(125,212,252,0.08)" stroke="rgba(125,212,252,0.4)" stroke-width="1" filter="url(#haloGlow)"/>
+        <path d="M 322 357 A 13 13 0 1 1 348 357" fill="none" stroke="rgba(180,140,255,0.8)" stroke-width="1.5"/>
+        
+        <circle cx="300" cy="375" r="24" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.3)" stroke-width="1" filter="url(#haloGlow)"/>
+        
+        <!-- Center glow (light source) -->
+        <circle cx="300" cy="305" r="15" fill="url(#pieceGlow)" filter="url(#mainGlow)"/>
+        <circle cx="300" cy="305" r="6" fill="white" opacity="0.9"/>
+        
+        <!-- Iridescent light rays -->
+        <line x1="300" y1="305" x2="200" y2="180" stroke="rgba(255,100,100,0.15)" stroke-width="1"/>
+        <line x1="300" y1="305" x2="150" y2="300" stroke="rgba(255,165,0,0.12)" stroke-width="1"/>
+        <line x1="300" y1="305" x2="400" y2="180" stroke="rgba(0,200,100,0.12)" stroke-width="1"/>
+        <line x1="300" y1="305" x2="450" y2="300" stroke="rgba(100,100,255,0.12)" stroke-width="1"/>
+        <line x1="300" y1="305" x2="350" y2="480" stroke="rgba(200,0,255,0.12)" stroke-width="1"/>
+        
+        <defs>
+          <linearGradient id="iridRing" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="transparent"/>
+            <stop offset="15%" stop-color="#ff6b6b" stop-opacity="0.8"/>
+            <stop offset="30%" stop-color="#ffd93d" stop-opacity="0.8"/>
+            <stop offset="45%" stop-color="#6bcb77" stop-opacity="0.8"/>
+            <stop offset="60%" stop-color="#4d96ff" stop-opacity="0.8"/>
+            <stop offset="75%" stop-color="#f0abfc" stop-opacity="0.8"/>
+            <stop offset="90%" stop-color="#b8a4ff" stop-opacity="0.8"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </linearGradient>
+          <linearGradient id="iridRing2" x1="100%" y1="0%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="transparent"/>
+            <stop offset="20%" stop-color="#7dd4fc" stop-opacity="0.6"/>
+            <stop offset="50%" stop-color="#f0abfc" stop-opacity="0.6"/>
+            <stop offset="80%" stop-color="#34d399" stop-opacity="0.6"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </linearGradient>
+          <linearGradient id="rainbowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="transparent"/>
+            <stop offset="20%" stop-color="#ff0000" stop-opacity="0.8"/>
+            <stop offset="40%" stop-color="#00ff00" stop-opacity="0.8"/>
+            <stop offset="60%" stop-color="#0000ff" stop-opacity="0.8"/>
+            <stop offset="80%" stop-color="#ff00ff" stop-opacity="0.8"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </linearGradient>
+          <linearGradient id="rainbowGrad2" x1="100%" y1="0%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="transparent"/>
+            <stop offset="25%" stop-color="#ffa500" stop-opacity="0.6"/>
+            <stop offset="75%" stop-color="#00ffff" stop-opacity="0.6"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </linearGradient>
+          <linearGradient id="rainbowGrad3" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="transparent"/>
+            <stop offset="30%" stop-color="#ff69b4" stop-opacity="0.4"/>
+            <stop offset="70%" stop-color="#7fffd4" stop-opacity="0.4"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </linearGradient>
+        </defs>
+        
+        <!-- Floating particles around the piece -->
+        <circle cx="180" cy="250" r="2" fill="#b8a4ff" opacity="0.6">
+          <animate attributeName="opacity" values="0.2;0.8;0.2" dur="3s" repeatCount="indefinite"/>
+          <animate attributeName="cy" values="250;240;250" dur="4s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="420" cy="280" r="1.5" fill="#7dd4fc" opacity="0.5">
+          <animate attributeName="opacity" values="0.3;0.9;0.3" dur="4s" repeatCount="indefinite"/>
+          <animate attributeName="cy" values="280;268;280" dur="5s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="200" cy="380" r="1.5" fill="#f0abfc" opacity="0.4">
+          <animate attributeName="opacity" values="0.1;0.7;0.1" dur="5s" repeatCount="indefinite"/>
+          <animate attributeName="cy" values="380;370;380" dur="6s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="400" cy="400" r="2" fill="#34d399" opacity="0.4">
+          <animate attributeName="opacity" values="0.2;0.6;0.2" dur="3.5s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="150" cy="180" r="1" fill="white" opacity="0.5">
+          <animate attributeName="opacity" values="0.1;0.9;0.1" dur="2s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="450" cy="200" r="1" fill="white" opacity="0.5">
+          <animate attributeName="opacity" values="0.3;0.8;0.3" dur="2.5s" repeatCount="indefinite"/>
+        </circle>
+      </svg>
+      <div class="measure-badge">Ø anillo base: 30 cm · Acrílico 8mm · Tornasol Holográfico</div>
+    </div>
+  </div>
+</section>
+
+<div class="cosmic-divider"></div>
+
+<!-- ── FINALE ── -->
+<section id="finale">
+  <div class="finale-quote reveal">
+    "yo no te pido que me bajes una estrella azul,<br>
+    solo te pido que llenes mi espacio con tu luz…"
+  </div>
+  <div class="finale-title reveal">STARDUST</div>
+  <p class="finale-sub reveal">Somos polvo de estrellas intentando volver a la luz.</p>
+</section>
+
+<script>
+// ── CUSTOM CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animCursor() {
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+
+// ── COSMOS CANVAS
+const canvas = document.getElementById('cosmos-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, stars = [], particles = [], nebulae = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+
+function initStars() {
+  stars = Array.from({length: 280}, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: Math.random() * 1.5 + 0.2,
+    opacity: Math.random() * 0.7 + 0.1,
+    twinkleSpeed: Math.random() * 0.02 + 0.005,
+    twinkleOffset: Math.random() * Math.PI * 2
+  }));
+  particles = Array.from({length: 60}, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    vx: (Math.random() - 0.5) * 0.2,
+    vy: (Math.random() - 0.5) * 0.15 - 0.1,
+    r: Math.random() * 2 + 0.5,
+    hue: Math.random() * 360,
+    opacity: Math.random() * 0.4 + 0.1,
+    life: Math.random()
+  }));
+  nebulae = [
+    {x: W * 0.2, y: H * 0.3, rx: 300, ry: 180, color1: 'rgba(100,50,200,', color2: 'rgba(50,100,200,'},
+    {x: W * 0.8, y: H * 0.6, rx: 250, ry: 200, color1: 'rgba(150,30,150,', color2: 'rgba(30,80,200,'},
+    {x: W * 0.5, y: H * 0.8, rx: 350, ry: 150, color1: 'rgba(80,20,180,', color2: 'rgba(20,60,180,'},
+  ];
+}
+
+let t = 0;
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  t += 0.01;
+
+  // Nebulae
+  nebulae.forEach(n => {
+    const grd = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.rx);
+    grd.addColorStop(0, n.color1 + '0.06)');
+    grd.addColorStop(0.5, n.color2 + '0.03)');
+    grd.addColorStop(1, 'transparent');
+    ctx.save();
+    ctx.scale(1, n.ry / n.rx);
+    ctx.beginPath();
+    ctx.arc(n.x, n.y * (n.rx / n.ry), n.rx, 0, Math.PI * 2);
+    ctx.fillStyle = grd;
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // Stars
+  stars.forEach(s => {
+    const twinkle = Math.sin(t * s.twinkleSpeed * 60 + s.twinkleOffset) * 0.3 + 0.7;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${s.opacity * twinkle})`;
+    ctx.fill();
+    if (s.r > 1) {
+      ctx.shadowBlur = 6;
+      ctx.shadowColor = 'rgba(180,140,255,0.4)';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+  });
+
+  // Particles (stardust)
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life += 0.003;
+    p.hue += 0.5;
+    if (p.y < -10 || p.life > 1) {
+      p.x = Math.random() * W;
+      p.y = H + 10;
+      p.life = 0;
+    }
+    const fade = Math.sin(p.life * Math.PI);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `hsla(${p.hue}, 80%, 80%, ${p.opacity * fade})`;
+    ctx.fill();
+  });
+
+  requestAnimationFrame(draw);
+}
+
+resize();
+initStars();
+draw();
+window.addEventListener('resize', () => { resize(); initStars(); });
+
+// ── TYPING EFFECT
+const text = 'yo no te pido que me bajes una estrella azul, solo te pido que llenes mi espacio con tu luz. si no podemos negar la existencia de algo palpado, por más etéreo que sea, solo nos queda aceptar lo que somos y lo que nos rodea. y en esa luz entendemos por qué somos polvo de estrellas.';
+const el = document.getElementById('typing-quote');
+let i = 0;
+const cursorSpan = '<span class="cursor-type"></span>';
+
+function type() {
+  if (i < text.length) {
+    el.innerHTML = '"' + text.slice(0, i + 1) + '"' + cursorSpan;
+    i++;
+    setTimeout(type, i < 10 ? 80 : 35);
+  } else {
+    setTimeout(() => {
+      el.innerHTML = '"' + text + '"';
+    }, 2000);
+  }
+}
+
+setTimeout(type, 1500);
+
+// ── SCROLL REVEAL
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+reveals.forEach(r => observer.observe(r));
+</script>
+</body>
+</html>

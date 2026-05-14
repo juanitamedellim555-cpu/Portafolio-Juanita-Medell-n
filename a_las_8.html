@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A LAS 8 — Objeto Rotacional</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --fucsia: #ff00aa;
+  --cyan: #00f5ff;
+  --purple: #7b00ff;
+  --orange: #ff6a00;
+  --electric-blue: #0044ff;
+  --dark: #03000f;
+  --dark2: #07001a;
+  --glow-fucsia: 0 0 20px #ff00aa, 0 0 40px #ff00aa80, 0 0 80px #ff00aa40;
+  --glow-cyan: 0 0 20px #00f5ff, 0 0 40px #00f5ff80, 0 0 80px #00f5ff40;
+  --glow-purple: 0 0 20px #7b00ff, 0 0 40px #7b00ff80, 0 0 80px #7b00ff40;
+  --glow-orange: 0 0 20px #ff6a00, 0 0 40px #ff6a0080, 0 0 80px #ff6a0040;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--dark);
+  color: #fff;
+  font-family: 'Rajdhani', sans-serif;
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+/* ========== SCROLLBAR ========== */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--dark); }
+::-webkit-scrollbar-thumb { background: var(--fucsia); box-shadow: var(--glow-fucsia); }
+
+/* ========== CANVAS STARS ========== */
+#starsCanvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ========== HERO ========== */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse at 30% 60%, #7b00ff22 0%, transparent 60%),
+    radial-gradient(ellipse at 70% 40%, #ff00aa22 0%, transparent 60%),
+    radial-gradient(ellipse at 50% 80%, #00f5ff11 0%, transparent 50%),
+    var(--dark);
+}
+
+/* Old TVs blur effect */
+.tv-blur {
+  position: absolute;
+  border-radius: 12px;
+  opacity: 0.12;
+  filter: blur(3px) brightness(0.6);
+  border: 2px solid #7b00ff44;
+  background: #1a0030;
+  animation: tvFlicker 4s infinite;
+}
+
+.tv1 { width: 180px; height: 140px; left: 3%; top: 15%; transform: rotate(-8deg); }
+.tv2 { width: 140px; height: 110px; right: 5%; top: 25%; transform: rotate(6deg); }
+.tv3 { width: 120px; height: 95px; left: 8%; bottom: 20%; transform: rotate(4deg); }
+.tv4 { width: 160px; height: 125px; right: 2%; bottom: 15%; transform: rotate(-5deg); }
+
+.tv-screen {
+  position: absolute;
+  inset: 12px;
+  background: linear-gradient(135deg, #ff00aa11, #00f5ff11);
+  border-radius: 6px;
+  animation: scanline 2s linear infinite;
+}
+
+@keyframes tvFlicker {
+  0%, 95%, 100% { opacity: 0.12; }
+  96% { opacity: 0.06; }
+  97% { opacity: 0.15; }
+  98% { opacity: 0.08; }
+}
+
+@keyframes scanline {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 100%; }
+}
+
+/* Trompo SVG */
+.trompo-container {
+  position: relative;
+  width: 280px;
+  height: 320px;
+  margin: 0 auto 40px;
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(2deg); }
+  50% { transform: translateY(-20px) rotate(-2deg); }
+}
+
+.trompo-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 30px #00f5ff) drop-shadow(0 0 60px #ff00aa80);
+}
+
+/* Spin ring */
+.spin-ring {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 200px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: #ff00aa;
+  border-bottom-color: #00f5ff;
+  animation: spinRing 2s linear infinite;
+  filter: blur(1px);
+  opacity: 0.8;
+}
+
+.spin-ring2 {
+  position: absolute;
+  bottom: 35px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 240px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #7b00ff44;
+  animation: spinRing 3s linear infinite reverse;
+  filter: blur(2px);
+  opacity: 0.5;
+}
+
+@keyframes spinRing {
+  from { transform: translateX(-50%) rotateX(70deg) rotate(0deg); }
+  to { transform: translateX(-50%) rotateX(70deg) rotate(360deg); }
+}
+
+.hero-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(5rem, 15vw, 12rem);
+  font-weight: 900;
+  letter-spacing: 0.15em;
+  text-align: center;
+  line-height: 0.9;
+  position: relative;
+  z-index: 2;
+}
+
+.title-a { 
+  color: var(--orange);
+  text-shadow: var(--glow-orange);
+  animation: pulseGlow 3s ease-in-out infinite;
+}
+.title-las { 
+  color: #fff;
+  text-shadow: 0 0 40px #fff8, 0 0 80px #fff4;
+}
+.title-8 { 
+  color: var(--cyan);
+  text-shadow: var(--glow-cyan);
+  animation: pulseGlow 2.5s ease-in-out infinite 0.5s;
+  display: inline-block;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.3); }
+}
+
+.hero-subtitle {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: clamp(0.75rem, 2vw, 1rem);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #ffffff88;
+  text-align: center;
+  margin-top: 24px;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-subtitle span {
+  color: var(--fucsia);
+  text-shadow: var(--glow-fucsia);
+}
+
+/* Arcade scanlines overlay */
+.scanlines {
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.08) 2px,
+    rgba(0,0,0,0.08) 4px
+  );
+  pointer-events: none;
+  z-index: 999;
+}
+
+/* Scroll indicator */
+.scroll-hint {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.4em;
+  color: #ffffff44;
+  animation: blink 2s infinite;
+  z-index: 2;
+}
+@keyframes blink { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+/* ========== PHRASE SECTION ========== */
+.phrase-section {
+  position: relative;
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.phrase-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--dark) 0%, #0d0020 50%, var(--dark) 100%);
+}
+
+.phrase-line {
+  position: absolute;
+  height: 1px;
+  width: 80%;
+  background: linear-gradient(90deg, transparent, var(--fucsia), transparent);
+  box-shadow: var(--glow-fucsia);
+}
+.phrase-line.top { top: 0; }
+.phrase-line.bottom { bottom: 0; }
+
+.phrase-text {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(1.2rem, 3.5vw, 2.8rem);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.4;
+  position: relative;
+  z-index: 2;
+  max-width: 900px;
+}
+
+.phrase-text .line1 {
+  color: #fff;
+  text-shadow: 0 0 40px #fff6;
+  display: block;
+  margin-bottom: 0.3em;
+}
+.phrase-text .line2 {
+  color: var(--fucsia);
+  text-shadow: var(--glow-fucsia);
+  display: block;
+}
+
+/* ========== NARRATIVE SECTION ========== */
+.narrative-section {
+  position: relative;
+  padding: 120px 20px;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.narrative-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 50%, #ff00aa0a 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 30%, #00f5ff0a 0%, transparent 60%),
+    var(--dark2);
+}
+
+.section-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.5em;
+  color: var(--cyan);
+  text-shadow: var(--glow-cyan);
+  text-transform: uppercase;
+  margin-bottom: 60px;
+  text-align: center;
+}
+
+.narrative-content {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.narrative-line {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(0.9rem, 2.2vw, 1.4rem);
+  font-weight: 400;
+  line-height: 1.8;
+  letter-spacing: 0.08em;
+  color: #ffffffcc;
+  display: block;
+  margin-bottom: 0.3em;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.narrative-line.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.narrative-line.emphasis {
+  color: var(--fucsia);
+  text-shadow: var(--glow-fucsia);
+  font-size: clamp(1rem, 2.5vw, 1.6rem);
+  font-weight: 700;
+  margin: 20px 0;
+}
+
+.narrative-line.large {
+  color: var(--cyan);
+  text-shadow: var(--glow-cyan);
+  font-size: clamp(1.1rem, 3vw, 2rem);
+  font-weight: 700;
+}
+
+/* ========== INSPIRATIONS SECTION ========== */
+.inspirations-section {
+  position: relative;
+  padding: 120px 20px;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.insp-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--dark2) 0%, #000814 100%);
+}
+
+.insp-border {
+  position: absolute;
+  inset: 40px;
+  border: 1px solid #ff00aa33;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.insp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+  max-width: 1000px;
+  margin: 60px auto;
+  position: relative;
+  z-index: 2;
+}
+
+.insp-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 20px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  backdrop-filter: blur(10px);
+  transition: all 0.4s ease;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.insp-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 40%, rgba(255,0,170,0.05) 100%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.insp-card:hover::before { opacity: 1; }
+.insp-card:hover { border-color: var(--fucsia); box-shadow: 0 0 30px #ff00aa33; transform: translateY(-8px); }
+.insp-card:nth-child(2):hover { border-color: var(--orange); box-shadow: 0 0 30px #ff6a0033; }
+.insp-card:nth-child(3):hover { border-color: var(--cyan); box-shadow: 0 0 30px #00f5ff33; }
+
+.insp-icon {
+  width: 100px;
+  height: 100px;
+  margin-bottom: 24px;
+  filter: drop-shadow(0 0 20px currentColor);
+}
+
+.insp-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.2rem;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  margin-bottom: 8px;
+}
+
+.card-beyblade .insp-title { color: var(--fucsia); text-shadow: var(--glow-fucsia); }
+.card-trompo .insp-title { color: var(--orange); text-shadow: var(--glow-orange); }
+.card-a8 .insp-title { color: var(--cyan); text-shadow: var(--glow-cyan); }
+
+.insp-desc {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  color: #ffffff66;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.insp-subtitle {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: clamp(1rem, 2.5vw, 1.5rem);
+  text-align: center;
+  color: #ffffffbb;
+  max-width: 600px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+  line-height: 1.6;
+}
+.insp-subtitle em { color: var(--fucsia); font-style: normal; text-shadow: var(--glow-fucsia); }
+
+/* ========== PROCESS SECTION ========== */
+.process-section {
+  position: relative;
+  padding: 120px 20px;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.process-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 0%, #7b00ff0a 0%, transparent 60%),
+    var(--dark);
+}
+
+.timeline {
+  max-width: 900px;
+  margin: 60px auto 0;
+  position: relative;
+  z-index: 2;
+}
+
+.timeline-line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--fucsia), var(--purple), var(--cyan));
+  box-shadow: var(--glow-fucsia);
+}
+
+.timeline-item {
+  padding: 0 0 80px 60px;
+  position: relative;
+  opacity: 0;
+  transform: translateX(-30px);
+  transition: all 0.8s ease;
+}
+
+.timeline-item.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.timeline-dot {
+  position: absolute;
+  left: -8px;
+  top: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid;
+}
+
+.phase1 .timeline-dot { border-color: var(--fucsia); background: #ff00aa33; box-shadow: var(--glow-fucsia); }
+.phase2 .timeline-dot { border-color: var(--purple); background: #7b00ff33; box-shadow: var(--glow-purple); }
+.phase3 .timeline-dot { border-color: var(--cyan); background: #00f5ff33; box-shadow: var(--glow-cyan); }
+
+.phase-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.5em;
+  margin-bottom: 12px;
+}
+.phase1 .phase-label { color: var(--fucsia); }
+.phase2 .phase-label { color: var(--purple); }
+.phase3 .phase-label { color: var(--cyan); }
+
+.phase-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(1.2rem, 3vw, 2rem);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  margin-bottom: 20px;
+  color: #fff;
+  text-shadow: 0 0 30px #fff4;
+}
+
+.phase-text {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  line-height: 1.8;
+  color: #ffffffaa;
+  margin-bottom: 24px;
+}
+
+.phase-quote {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(0.9rem, 2vw, 1.1rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 16px 24px;
+  border-left: 3px solid;
+  margin-top: 20px;
+}
+.phase1 .phase-quote { color: var(--fucsia); border-color: var(--fucsia); text-shadow: var(--glow-fucsia); }
+.phase2 .phase-quote { color: var(--purple); border-color: var(--purple); text-shadow: var(--glow-purple); }
+.phase3 .phase-quote { color: var(--cyan); border-color: var(--cyan); text-shadow: var(--glow-cyan); }
+
+/* Materials grid */
+.materials-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.material-chip {
+  padding: 10px 16px;
+  background: rgba(0, 245, 255, 0.05);
+  border: 1px solid rgba(0, 245, 255, 0.2);
+  border-radius: 4px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  color: var(--cyan);
+  text-align: center;
+  transition: all 0.3s;
+  cursor: default;
+}
+
+.material-chip:hover {
+  background: rgba(0, 245, 255, 0.15);
+  box-shadow: 0 0 20px #00f5ff33;
+  transform: scale(1.05);
+}
+
+/* ========== OBJECT FINAL SECTION ========== */
+.object-section {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.object-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 50%, #ff00aa0f 0%, transparent 70%),
+    radial-gradient(ellipse at 30% 30%, #7b00ff0a 0%, transparent 60%),
+    radial-gradient(ellipse at 70% 70%, #00f5ff0a 0%, transparent 60%),
+    var(--dark2);
+}
+
+.floating-trompo {
+  position: relative;
+  width: 300px;
+  height: 360px;
+  margin: 0 auto 80px;
+  animation: floatSpin 8s ease-in-out infinite;
+}
+
+@keyframes floatSpin {
+  0%, 100% { transform: translateY(0) rotate(1deg); }
+  25% { transform: translateY(-15px) rotate(-1deg); }
+  50% { transform: translateY(-25px) rotate(2deg); }
+  75% { transform: translateY(-10px) rotate(-2deg); }
+}
+
+.trompo-glow-ring {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 160px;
+  height: 20px;
+  background: radial-gradient(ellipse, #ff00aa88 0%, transparent 70%);
+  border-radius: 50%;
+  animation: glowPulse 4s ease-in-out infinite;
+}
+
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.4; transform: translateX(-50%) scaleX(1); }
+  50% { opacity: 0.8; transform: translateX(-50%) scaleX(1.3); }
+}
+
+/* Floating words */
+.floating-words {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  height: 200px;
+  margin: 0 auto;
+}
+
+.word-float {
+  position: absolute;
+  font-family: 'Orbitron', monospace;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  pointer-events: none;
+}
+
+.word-float:nth-child(1) { color: var(--fucsia); text-shadow: var(--glow-fucsia); font-size: 1.2rem; top: 10%; left: 5%; animation: wordDrift 7s ease-in-out infinite; }
+.word-float:nth-child(2) { color: var(--cyan); text-shadow: var(--glow-cyan); font-size: 1rem; top: 30%; right: 8%; animation: wordDrift 9s ease-in-out infinite 1s; }
+.word-float:nth-child(3) { color: var(--purple); text-shadow: var(--glow-purple); font-size: 0.9rem; bottom: 20%; left: 15%; animation: wordDrift 8s ease-in-out infinite 2s; }
+.word-float:nth-child(4) { color: var(--orange); text-shadow: var(--glow-orange); font-size: 1.1rem; top: 60%; right: 20%; animation: wordDrift 6s ease-in-out infinite 0.5s; }
+.word-float:nth-child(5) { color: #fff; text-shadow: 0 0 20px #fff8; font-size: 0.85rem; top: 5%; right: 30%; animation: wordDrift 10s ease-in-out infinite 3s; }
+.word-float:nth-child(6) { color: var(--cyan); text-shadow: var(--glow-cyan); font-size: 1rem; bottom: 5%; right: 5%; animation: wordDrift 7.5s ease-in-out infinite 1.5s; }
+
+@keyframes wordDrift {
+  0%, 100% { transform: translateY(0) translateX(0); opacity: 0.7; }
+  25% { transform: translateY(-10px) translateX(5px); opacity: 1; }
+  50% { transform: translateY(-5px) translateX(-3px); opacity: 0.8; }
+  75% { transform: translateY(-15px) translateX(8px); opacity: 1; }
+}
+
+/* ========== REFLECTION SECTION ========== */
+.reflection-section {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 120px 20px;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.reflection-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 50%, #0008 0%, transparent 80%),
+    linear-gradient(180deg, var(--dark2), #000010, var(--dark2));
+}
+
+.reflection-text {
+  max-width: 800px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.ref-block {
+  margin-bottom: 80px;
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 1s ease;
+}
+
+.ref-block.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ref-line {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(0.95rem, 2.2vw, 1.4rem);
+  font-weight: 400;
+  line-height: 1.9;
+  letter-spacing: 0.05em;
+  color: #ffffffcc;
+  display: block;
+  margin-bottom: 0.2em;
+}
+
+.ref-line.glow-cyan { color: var(--cyan); text-shadow: var(--glow-cyan); font-weight: 700; }
+.ref-line.glow-fucsia { color: var(--fucsia); text-shadow: var(--glow-fucsia); font-weight: 700; }
+.ref-line.glow-orange { color: var(--orange); text-shadow: var(--glow-orange); font-weight: 700; }
+
+.divider-glow {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--fucsia), var(--cyan), transparent);
+  box-shadow: 0 0 10px var(--fucsia);
+  margin: 60px 0;
+}
+
+.ref-final {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(1rem, 2.5vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.ref-years {
+  font-size: clamp(0.8rem, 1.8vw, 1.1rem);
+  color: var(--purple);
+  text-shadow: var(--glow-purple);
+  display: block;
+  letter-spacing: 0.2em;
+}
+
+/* ========== FOOTER ========== */
+footer {
+  position: relative;
+  min-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.footer-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 100%, #ff00aa18 0%, transparent 60%),
+    radial-gradient(ellipse at 30% 50%, #7b00ff0a 0%, transparent 60%),
+    var(--dark);
+}
+
+.footer-border-top {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--fucsia), var(--cyan), var(--orange), transparent);
+  box-shadow: 0 0 20px var(--fucsia);
+}
+
+.footer-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(5rem, 20vw, 16rem);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  line-height: 0.9;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+
+.footer-a { color: var(--orange); text-shadow: var(--glow-orange); }
+.footer-las { 
+  color: transparent;
+  -webkit-text-stroke: 2px #ffffff44;
+  text-shadow: none;
+}
+.footer-8 { 
+  color: var(--cyan); 
+  text-shadow: var(--glow-cyan);
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+.footer-tagline {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: clamp(0.7rem, 2vw, 1rem);
+  letter-spacing: 0.4em;
+  text-align: center;
+  color: #ffffff66;
+  margin-top: 40px;
+  position: relative;
+  z-index: 2;
+  line-height: 2;
+}
+
+.footer-tagline .accent {
+  color: var(--fucsia);
+  text-shadow: var(--glow-fucsia);
+}
+
+/* Glass panel */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 40px;
+  margin-top: 60px;
+  max-width: 600px;
+  position: relative;
+  z-index: 2;
+  text-align: center;
+}
+
+.glass-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(255,0,170,0.05), rgba(0,245,255,0.05));
+  pointer-events: none;
+}
+
+.glass-panel p {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0.2em;
+  color: #ffffff55;
+  text-transform: uppercase;
+}
+
+/* ========== SECTION TITLES ========== */
+.section-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: 900;
+  letter-spacing: 0.15em;
+  text-align: center;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 2;
+}
+
+/* Particles */
+.particle {
+  position: fixed;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  animation: particleDrift linear infinite;
+}
+
+@keyframes particleDrift {
+  0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(-20px) translateX(var(--drift)); opacity: 0; }
+}
+
+/* Section entrance */
+.fade-up {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.fade-up.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Holographic divider */
+.holo-divider {
+  position: relative;
+  width: 80%;
+  max-width: 600px;
+  height: 2px;
+  margin: 0 auto 80px;
+  background: linear-gradient(90deg, transparent, var(--fucsia), var(--cyan), var(--purple), transparent);
+  box-shadow: 0 0 15px var(--fucsia), 0 0 30px var(--cyan);
+}
+
+.holo-divider::after {
+  content: '◈';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--cyan);
+  text-shadow: var(--glow-cyan);
+  font-size: 1rem;
+  background: var(--dark);
+  padding: 0 10px;
+}
+
+/* Arcade corner decorations */
+.corner-dec {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border-color: var(--fucsia);
+  border-style: solid;
+  opacity: 0.4;
+}
+.corner-dec.tl { top: 20px; left: 20px; border-width: 2px 0 0 2px; }
+.corner-dec.tr { top: 20px; right: 20px; border-width: 2px 2px 0 0; }
+.corner-dec.bl { bottom: 20px; left: 20px; border-width: 0 0 2px 2px; }
+.corner-dec.br { bottom: 20px; right: 20px; border-width: 0 2px 2px 0; }
+
+@media (max-width: 768px) {
+  .insp-grid { grid-template-columns: 1fr; gap: 20px; }
+  .timeline-line { display: none; }
+  .timeline-item { padding-left: 0; }
+  .timeline-dot { display: none; }
+  .footer-las { -webkit-text-stroke: 1px #ffffff44; }
+  .floating-words { height: auto; position: static; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; padding: 20px; }
+  .word-float { position: static; animation: none; opacity: 0.8; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="starsCanvas"></canvas>
+<div class="scanlines"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="tv-blur tv1"><div class="tv-screen"></div></div>
+  <div class="tv-blur tv2"><div class="tv-screen"></div></div>
+  <div class="tv-blur tv3"><div class="tv-screen"></div></div>
+  <div class="tv-blur tv4"><div class="tv-screen"></div></div>
+
+  <div class="corner-dec tl"></div>
+  <div class="corner-dec tr"></div>
+  <div class="corner-dec bl"></div>
+  <div class="corner-dec br"></div>
+
+  <!-- Trompo SVG Hero -->
+  <div class="trompo-container">
+    <div class="spin-ring2"></div>
+    <div class="spin-ring"></div>
+    <svg class="trompo-svg" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="trompoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#00f5ff;stop-opacity:1" />
+          <stop offset="40%" style="stop-color:#7b00ff;stop-opacity:1" />
+          <stop offset="100%" style="stop-color:#ff00aa;stop-opacity:1" />
+        </linearGradient>
+        <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#1a0040;stop-opacity:1" />
+          <stop offset="50%" style="stop-color:#0d0030;stop-opacity:1" />
+          <stop offset="100%" style="stop-color:#000820;stop-opacity:1" />
+        </linearGradient>
+        <linearGradient id="diskShade" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" style="stop-color:#00f5ff;stop-opacity:0.25" />
+          <stop offset="60%" style="stop-color:#7b00ff;stop-opacity:0.1" />
+          <stop offset="100%" style="stop-color:#ff00aa;stop-opacity:0.18" />
+        </linearGradient>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="strongGlow">
+          <feGaussianBlur stdDeviation="7" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- ===== BASE DISC (wide, flat) ===== -->
+      <!-- Bottom thickness edge -->
+      <ellipse cx="100" cy="178" rx="78" ry="12" fill="#0d0030cc" stroke="url(#trompoGrad)" stroke-width="1.2" filter="url(#glow)"/>
+      <!-- Top face of base disc -->
+      <ellipse cx="100" cy="170" rx="78" ry="12" fill="url(#diskShade)" stroke="url(#trompoGrad)" stroke-width="1.8" filter="url(#glow)"/>
+      <!-- Concentric glow rings on disc -->
+      <ellipse cx="100" cy="170" rx="65" ry="10" fill="none" stroke="#ff00aa" stroke-width="0.6" opacity="0.5"/>
+      <ellipse cx="100" cy="170" rx="50" ry="7.5" fill="none" stroke="#7b00ff" stroke-width="0.6" opacity="0.45"/>
+      <ellipse cx="100" cy="170" rx="34" ry="5" fill="none" stroke="#00f5ff" stroke-width="0.6" opacity="0.5"/>
+      <ellipse cx="100" cy="170" rx="18" ry="3" fill="none" stroke="#ff00aa" stroke-width="0.5" opacity="0.4"/>
+      <!-- Disc glow halo -->
+      <ellipse cx="100" cy="170" rx="82" ry="14" fill="none" stroke="#ff00aa" stroke-width="4" opacity="0.1" filter="url(#strongGlow)"/>
+
+      <!-- ===== CENTRAL SHAFT (connecting disc to mid-disk) ===== -->
+      <!-- Short thick shaft from disc up to mid-disk -->
+      <rect x="91" y="128" width="18" height="44" rx="9" fill="url(#bodyGrad)" stroke="url(#trompoGrad)" stroke-width="1.4" filter="url(#glow)"/>
+
+      <!-- ===== MID DISK (small disc in the middle) ===== -->
+      <!-- Bottom edge -->
+      <ellipse cx="100" cy="133" rx="22" ry="5" fill="#0d0028cc" stroke="url(#trompoGrad)" stroke-width="1" filter="url(#glow)"/>
+      <!-- Top face -->
+      <ellipse cx="100" cy="128" rx="22" ry="5" fill="url(#diskShade)" stroke="url(#trompoGrad)" stroke-width="1.4" filter="url(#glow)"/>
+      <ellipse cx="100" cy="128" rx="15" ry="3.2" fill="none" stroke="#00f5ff" stroke-width="0.5" opacity="0.5"/>
+      <ellipse cx="100" cy="128" rx="8" ry="1.8" fill="none" stroke="#ff00aa" stroke-width="0.5" opacity="0.4"/>
+
+      <!-- ===== UPPER SHAFT (from mid-disk up — spiral mast) ===== -->
+      <rect x="93" y="22" width="14" height="108" rx="7" fill="url(#bodyGrad)" stroke="url(#trompoGrad)" stroke-width="1.2" filter="url(#glow)"/>
+      <!-- Spiral grooves on mast -->
+      <path d="M 93 30 Q 107 38 93 46 Q 107 54 93 62 Q 107 70 93 78 Q 107 86 93 94 Q 107 102 93 110 Q 107 118 93 126" fill="none" stroke="#00f5ff" stroke-width="0.8" opacity="0.55"/>
+      <path d="M 107 34 Q 93 42 107 50 Q 93 58 107 66 Q 93 74 107 82 Q 93 90 107 98 Q 93 106 107 114 Q 93 122 107 130" fill="none" stroke="#ff00aa" stroke-width="0.6" opacity="0.4"/>
+
+      <!-- ===== TOP KNOB ===== -->
+      <ellipse cx="100" cy="22" rx="10" ry="5" fill="#00f5ff" filter="url(#strongGlow)" opacity="0.95"/>
+      <ellipse cx="100" cy="19" rx="6" ry="3" fill="#00f5ff" opacity="0.7"/>
+
+      <!-- ===== TIP (small point below base disc) ===== -->
+      <path d="M 95 178 L 100 200 L 105 178" fill="url(#bodyGrad)" stroke="url(#trompoGrad)" stroke-width="1.2"/>
+      <circle cx="100" cy="201" r="3.5" fill="#ff00aa" filter="url(#strongGlow)"/>
+
+      <!-- ===== HOLOGRAPHIC SCAN LINES ===== -->
+      <line x1="22" y1="170" x2="178" y2="170" stroke="#00f5ff" stroke-width="0.3" opacity="0.2"/>
+      <line x1="35" y1="158" x2="165" y2="158" stroke="#7b00ff" stroke-width="0.3" opacity="0.18"/>
+    </svg>
+  </div>
+
+  <h1 class="hero-title">
+    <span class="title-a">A </span><span class="title-las">LAS </span><span class="title-8">8</span>
+  </h1>
+  <p class="hero-subtitle">
+    Objeto rotacional inspirado en la <span>memoria</span>, el juego y la <span>repetición.</span>
+  </p>
+  <div class="scroll-hint">— SCROLL —</div>
+</section>
+
+<!-- PHRASE -->
+<section class="phrase-section">
+  <div class="phrase-bg"></div>
+  <div class="phrase-line top"></div>
+  <div class="phrase-line bottom"></div>
+  <div class="phrase-text fade-up">
+    <span class="line1">EL OBJETO NO GIRA SOBRE LA MESA.</span>
+    <span class="line2">GIRA SOBRE MI HISTORIA.</span>
+  </div>
+</section>
+
+<!-- NARRATIVE -->
+<section class="narrative-section">
+  <div class="narrative-bg"></div>
+  <div class="corner-dec tl" style="border-color:var(--cyan);"></div>
+  <div class="corner-dec br" style="border-color:var(--cyan);"></div>
+
+  <div class="holo-divider"></div>
+  <p class="section-label fade-up">— I — NARRATIVA PRINCIPAL</p>
+
+  <div class="narrative-content">
+    <span class="narrative-line large">MI OBJETO GIRA COMO YO GIRABA CUANDO TENÍA OCHO AÑOS,</span>
+    <span class="narrative-line">SIN SABER BIEN CÓMO HACERLO,</span>
+    <span class="narrative-line">FALLANDO UNA Y OTRA VEZ.</span>
+    <br>
+    <span class="narrative-line">RECUERDO EL TROMPO EN MIS MANOS,</span>
+    <span class="narrative-line">INTENTANDO QUE RODARA COMO EN LOS DEMÁS,</span>
+    <span class="narrative-line">PERO NUNCA ME SALÍA.</span>
+    <br>
+    <span class="narrative-line emphasis">Y AUN ASÍ LO INTENTABA OTRA VEZ.</span>
+    <span class="narrative-line emphasis">Y OTRA.</span>
+    <span class="narrative-line emphasis">Y OTRA.</span>
+    <br>
+    <span class="narrative-line">TAMBIÉN RECUERDO VER ESOS JUGUETES GIRAR PERFECTO EN LA TELEVISIÓN,</span>
+    <span class="narrative-line">TAN FÁCILES.</span>
+    <span class="narrative-line">TAN INCREÍBLES.</span>
+    <span class="narrative-line">COMO SI EL GIRO FUERA ALGO NATURAL…</span>
+    <br>
+    <span class="narrative-line emphasis">PERO PARA MÍ NUNCA LO FUE.</span>
+    <br>
+    <span class="narrative-line">ESTE OBJETO NACE DE AHÍ,</span>
+    <span class="narrative-line">DE ESE INTENTO CONSTANTE,</span>
+    <span class="narrative-line">DE ESA MEZCLA ENTRE FRUSTRACIÓN Y GANAS.</span>
+    <br>
+    <span class="narrative-line">HOY LO HAGO GIRAR OTRA VEZ,</span>
+    <span class="narrative-line">PERO NO PARA QUE SALGA PERFECTO,</span>
+    <span class="narrative-line">SINO PARA VOLVER A ESE MOMENTO.</span>
+    <br>
+    <span class="narrative-line">PORQUE EN ESE NO LOGRARLO,</span>
+    <span class="narrative-line">EN ESE INSISTIR SIN RENDIRME,</span>
+    <span class="narrative-line emphasis">TAMBIÉN ESTABA EL JUEGO.</span>
+    <br>
+    <span class="narrative-line">Y AL VERLO GIRAR AHORA,</span>
+    <span class="narrative-line">NO VUELVO SOLO AL PASADO,</span>
+    <span class="narrative-line emphasis">VUELVO A SER ESA PERSONA QUE NO DEJABA DE INTENTAR.</span>
+    <br>
+    <span class="narrative-line large">Y AHORA,</span>
+    <span class="narrative-line large">ESA NIÑA DE OCHO AÑOS QUE NO DEJÓ DE INTENTAR,</span>
+    <span class="narrative-line large">ES QUIEN EMPIEZA A HACERLO REALIDAD.</span>
+  </div>
+</section>
+
+<!-- INSPIRATIONS -->
+<section class="inspirations-section">
+  <div class="insp-bg"></div>
+  <div class="insp-border"></div>
+
+  <p class="section-label fade-up" style="position:relative;z-index:2;">— II — INSPIRACIONES</p>
+  <h2 class="section-title fade-up" style="color:var(--fucsia);text-shadow:var(--glow-fucsia);">REFERENTES</h2>
+
+  <div class="insp-grid">
+    <div class="insp-card card-beyblade">
+      <svg class="insp-icon" viewBox="0 0 100 100" style="color:var(--fucsia)">
+        <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="2" opacity="0.5"/>
+        <circle cx="50" cy="50" r="35" fill="#ff00aa11" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="50" cy="50" r="20" fill="#ff00aa22" stroke="currentColor" stroke-width="1"/>
+        <circle cx="50" cy="50" r="8" fill="currentColor" opacity="0.8"/>
+        <path d="M 50 5 L 55 45 L 50 50 L 45 45 Z" fill="currentColor" opacity="0.6"/>
+        <path d="M 95 50 L 55 55 L 50 50 L 55 45 Z" fill="currentColor" opacity="0.4"/>
+        <path d="M 50 95 L 45 55 L 50 50 L 55 55 Z" fill="currentColor" opacity="0.6"/>
+        <path d="M 5 50 L 45 45 L 50 50 L 45 55 Z" fill="currentColor" opacity="0.4"/>
+      </svg>
+      <div class="insp-title">BEYBLADE</div>
+      <div class="insp-desc">Giro perfecto.<br>Mecánica precisa.<br>Batalla spinning.</div>
+    </div>
+
+    <div class="insp-card card-trompo">
+      <svg class="insp-icon" viewBox="0 0 100 100" style="color:var(--orange)">
+        <ellipse cx="50" cy="35" rx="30" ry="22" fill="#ff6a0022" stroke="currentColor" stroke-width="1.5"/>
+        <ellipse cx="50" cy="35" rx="22" ry="16" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+        <rect x="44" y="5" width="12" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M 38 50 L 50 90 L 62 50" fill="#ff6a0022" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="50" cy="91" r="3" fill="currentColor"/>
+        <circle cx="50" cy="5" r="4" fill="currentColor" opacity="0.8"/>
+      </svg>
+      <div class="insp-title">TROMPO</div>
+      <div class="insp-desc">Memoria táctil.<br>Inercia manual.<br>Juego de patio.</div>
+    </div>
+
+    <div class="insp-card card-a8">
+      <svg class="insp-icon" viewBox="0 0 100 100" style="color:var(--cyan)">
+        <defs>
+          <radialGradient id="a8grad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" style="stop-color:#00f5ff;stop-opacity:0.3"/>
+            <stop offset="100%" style="stop-color:#7b00ff;stop-opacity:0.1"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="50" cy="42" rx="35" ry="24" fill="url(#a8grad)" stroke="currentColor" stroke-width="1.5"/>
+        <ellipse cx="50" cy="42" rx="28" ry="18" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.5"/>
+        <ellipse cx="50" cy="42" rx="18" ry="11" fill="none" stroke="#ff00aa" stroke-width="0.8" opacity="0.5"/>
+        <rect x="43" y="8" width="14" height="34" rx="7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M 35 58 L 50 95 L 65 58" fill="url(#a8grad)" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="50" cy="96" r="3.5" fill="#00f5ff" opacity="0.9"/>
+        <ellipse cx="50" cy="7" rx="7" ry="4" fill="currentColor" opacity="0.8"/>
+        <circle cx="50" cy="42" r="4" fill="#ff00aa" opacity="0.8"/>
+      </svg>
+      <div class="insp-title">A LAS 8</div>
+      <div class="insp-desc">Memoria + Diseño.<br>Emoción + Materia.<br>Tiempo + Giro.</div>
+    </div>
+  </div>
+
+  <p class="insp-subtitle fade-up">
+    El proyecto no busca <em>competir con juguetes actuales.</em><br>
+    Busca reconstruir un recuerdo.
+  </p>
+</section>
+
+<!-- PROCESS -->
+<section class="process-section">
+  <div class="process-bg"></div>
+
+  <p class="section-label fade-up">— III — PROCESO CREATIVO</p>
+  <h2 class="section-title fade-up" style="color:var(--purple);text-shadow:var(--glow-purple);">FASES</h2>
+  <br><br>
+
+  <div class="timeline">
+    <div class="timeline-line"></div>
+
+    <div class="timeline-item phase1">
+      <div class="timeline-dot"></div>
+      <div class="phase-label">FASE 01 ——————</div>
+      <div class="phase-title">EXPLORACIÓN</div>
+      <div class="phase-text">
+        Bocetos iniciales. Intentos fallidos. Pruebas de giro sobre diferentes superficies. 
+        El cuerpo aprende lo que la mente aún no comprende. Cada caída es datos. 
+        Cada error, lenguaje.
+      </div>
+      <div class="phase-quote">"EL ERROR SE CONVIERTE EN LENGUAJE."</div>
+    </div>
+
+    <div class="timeline-item phase2">
+      <div class="timeline-dot"></div>
+      <div class="phase-label">FASE 02 ——————</div>
+      <div class="phase-title">SERIALIZACIÓN</div>
+      <div class="phase-text">
+        Moldes de silicona. Yeso odontológico. Plastilina. Cera. Vaciados múltiples. 
+        El objeto se vuelve ritual: la misma forma, reproducida con variación mínima, 
+        como el mismo intento fallido ejecutado una y otra vez.
+      </div>
+      <div class="materials-grid">
+        <div class="material-chip" style="border-color:#7b00ff44;color:var(--purple);">MOLDES SILICONA</div>
+        <div class="material-chip" style="border-color:#7b00ff44;color:var(--purple);">YESO DENTAL</div>
+        <div class="material-chip" style="border-color:#7b00ff44;color:var(--purple);">PLASTILINA</div>
+        <div class="material-chip" style="border-color:#7b00ff44;color:var(--purple);">CERA</div>
+        <div class="material-chip" style="border-color:#7b00ff44;color:var(--purple);">VACIADOS</div>
+      </div>
+      <div class="phase-quote">"LA REPETICIÓN TRANSFORMA EL OBJETO, PERO TAMBIÉN TRANSFORMA EL RECUERDO."</div>
+    </div>
+
+    <div class="timeline-item phase3">
+      <div class="timeline-dot"></div>
+      <div class="phase-label">FASE 03 ——————</div>
+      <div class="phase-title">EXPERIMENTACIÓN MATERIAL</div>
+      <div class="phase-text">
+        El estudio se convierte en laboratorio. Cada material altera el comportamiento rotacional: 
+        la densidad cambia la inercia, la translucidez cambia la percepción, 
+        el color cambia la memoria.
+      </div>
+      <div class="materials-grid">
+        <div class="material-chip">RESINA EPÓXICA</div>
+        <div class="material-chip">RESINA POLIÉSTER</div>
+        <div class="material-chip">YESO DENTAL</div>
+        <div class="material-chip">PLASTILINA</div>
+        <div class="material-chip">CERA</div>
+        <div class="material-chip">GELATINAS</div>
+        <div class="material-chip">CRAYOLAS DERRETIDAS</div>
+      </div>
+      <div class="phase-quote">"CADA MATERIAL ALTERA EL GIRO, EL PESO Y LA MEMORIA DEL OBJETO."</div>
+    </div>
+  </div>
+</section>
+
+<!-- OBJECT FINAL -->
+<section class="object-section">
+  <div class="object-bg"></div>
+
+  <p class="section-label fade-up" style="position:relative;z-index:2;">— IV — EL OBJETO FINAL</p>
+  <h2 class="section-title fade-up" style="color:var(--cyan);text-shadow:var(--glow-cyan);position:relative;z-index:2;">A LAS 8</h2>
+  <br>
+
+  <div class="floating-trompo">
+    <div class="trompo-glow-ring"></div>
+    <svg viewBox="0 0 200 300" style="width:100%;height:100%;filter:drop-shadow(0 0 40px #00f5ff) drop-shadow(0 0 80px #ff00aa66);" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="trompoGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#00f5ff"/>
+          <stop offset="40%" style="stop-color:#7b00ff"/>
+          <stop offset="100%" style="stop-color:#ff00aa"/>
+        </linearGradient>
+        <linearGradient id="diskShade2" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" style="stop-color:#00f5ff;stop-opacity:0.3" />
+          <stop offset="60%" style="stop-color:#7b00ff;stop-opacity:0.12" />
+          <stop offset="100%" style="stop-color:#ff00aa;stop-opacity:0.22" />
+        </linearGradient>
+        <filter id="glow2"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="glow3"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+
+      <!-- BASE DISC bottom edge -->
+      <ellipse cx="100" cy="180" rx="80" ry="13" fill="#0d0030cc" stroke="url(#trompoGrad2)" stroke-width="1.3" filter="url(#glow2)"/>
+      <!-- BASE DISC top face -->
+      <ellipse cx="100" cy="171" rx="80" ry="13" fill="url(#diskShade2)" stroke="url(#trompoGrad2)" stroke-width="2" filter="url(#glow2)"/>
+      <!-- Concentric rings -->
+      <ellipse cx="100" cy="171" rx="67" ry="10.5" fill="none" stroke="#ff00aa" stroke-width="0.7" opacity="0.55"/>
+      <ellipse cx="100" cy="171" rx="51" ry="8" fill="none" stroke="#7b00ff" stroke-width="0.7" opacity="0.5"/>
+      <ellipse cx="100" cy="171" rx="35" ry="5.5" fill="none" stroke="#00f5ff" stroke-width="0.7" opacity="0.55"/>
+      <ellipse cx="100" cy="171" rx="19" ry="3" fill="none" stroke="#ff00aa" stroke-width="0.6" opacity="0.45"/>
+      <!-- Glow halo disc -->
+      <ellipse cx="100" cy="171" rx="84" ry="15" fill="none" stroke="#ff00aa" stroke-width="5" opacity="0.12" filter="url(#glow3)"/>
+
+      <!-- LOWER SHAFT -->
+      <rect x="92" y="128" width="16" height="46" rx="8" fill="#0d002888" stroke="url(#trompoGrad2)" stroke-width="1.3" filter="url(#glow2)"/>
+
+      <!-- MID DISC bottom edge -->
+      <ellipse cx="100" cy="134" rx="23" ry="5.5" fill="#0d0028bb" stroke="url(#trompoGrad2)" stroke-width="1" filter="url(#glow2)"/>
+      <!-- MID DISC top face -->
+      <ellipse cx="100" cy="129" rx="23" ry="5.5" fill="url(#diskShade2)" stroke="url(#trompoGrad2)" stroke-width="1.5" filter="url(#glow2)"/>
+      <ellipse cx="100" cy="129" rx="16" ry="3.5" fill="none" stroke="#00f5ff" stroke-width="0.6" opacity="0.5"/>
+      <ellipse cx="100" cy="129" rx="8" ry="2" fill="none" stroke="#ff00aa" stroke-width="0.5" opacity="0.4"/>
+
+      <!-- UPPER MAST SHAFT -->
+      <rect x="93.5" y="22" width="13" height="109" rx="6.5" fill="#0d002888" stroke="url(#trompoGrad2)" stroke-width="1.2" filter="url(#glow2)"/>
+      <!-- Spiral on mast -->
+      <path d="M 93.5 30 Q 106.5 39 93.5 48 Q 106.5 57 93.5 66 Q 106.5 75 93.5 84 Q 106.5 93 93.5 102 Q 106.5 111 93.5 120 Q 106.5 129 93.5 130" fill="none" stroke="#00f5ff" stroke-width="0.9" opacity="0.6"/>
+      <path d="M 106.5 34 Q 93.5 43 106.5 52 Q 93.5 61 106.5 70 Q 93.5 79 106.5 88 Q 93.5 97 106.5 106 Q 93.5 115 106.5 124" fill="none" stroke="#ff00aa" stroke-width="0.7" opacity="0.45"/>
+
+      <!-- TOP KNOB -->
+      <ellipse cx="100" cy="22" rx="11" ry="5.5" fill="#00f5ff" filter="url(#glow3)" opacity="0.95"/>
+      <ellipse cx="100" cy="18.5" rx="7" ry="3.5" fill="#00f5ff" opacity="0.7"/>
+      <circle cx="100" cy="16" r="3" fill="#ffffff" opacity="0.5"/>
+
+      <!-- TIP -->
+      <path d="M 95 180 L 100 203 L 105 180" fill="#0d002888" stroke="url(#trompoGrad2)" stroke-width="1.2"/>
+      <circle cx="100" cy="204" r="4" fill="#ff00aa" filter="url(#glow3)"/>
+
+      <!-- HOLOGRAPHIC SCAN LINES -->
+      <line x1="20" y1="171" x2="180" y2="171" stroke="#00f5ff" stroke-width="0.35" opacity="0.22"/>
+      <line x1="35" y1="158" x2="165" y2="158" stroke="#7b00ff" stroke-width="0.3" opacity="0.18"/>
+      <line x1="44" y1="186" x2="156" y2="186" stroke="#ff00aa" stroke-width="0.3" opacity="0.15"/>
+    </svg>
+  </div>
+
+  <div class="floating-words">
+    <span class="word-float">MEMORIA</span>
+    <span class="word-float">JUEGO</span>
+    <span class="word-float">REPETICIÓN</span>
+    <span class="word-float">FRACASO</span>
+    <span class="word-float">NOSTALGIA</span>
+    <span class="word-float">MOVIMIENTO</span>
+  </div>
+</section>
+
+<!-- REFLECTION -->
+<section class="reflection-section">
+  <div class="reflection-bg"></div>
+  <div class="corner-dec tl" style="border-color:var(--orange);opacity:0.3;"></div>
+  <div class="corner-dec tr" style="border-color:var(--orange);opacity:0.3;"></div>
+
+  <div class="reflection-text">
+    <p class="section-label" style="margin-bottom:60px;">— V — REFLEXIÓN</p>
+
+    <div class="ref-block">
+      <span class="ref-line">ENTRE EL PARPADEO DE LA TELEVISIÓN Y EL POLVO DEL PATIO,</span>
+      <span class="ref-line">INTENTÉ ATRAPAR UN RAYO CON UNA CUERDA.</span>
+      <span class="ref-line glow-fucsia">NO SALIÓ.</span>
+      <br>
+      <span class="ref-line">PERO LA DERROTA TIENE UNA INERCIA PROPIA.</span>
+      <span class="ref-line">VIAJÓ DOCE AÑOS EN LA SOMBRA PARA TRANSFORMARSE EN ESTO:</span>
+      <br>
+      <span class="ref-line glow-cyan">UNA PIEZA QUE BRILLA COMO EL FUTURO,</span>
+      <span class="ref-line glow-orange">PERO QUE PESA COMO EL PASADO.</span>
+    </div>
+
+    <div class="divider-glow"></div>
+
+    <div class="ref-block">
+      <div class="ref-final">
+        <span class="ref-line glow-fucsia" style="font-size:clamp(1.1rem,3vw,2rem);font-weight:700;display:block;margin-bottom:1em;">AL LANZARLO,</span>
+        <span class="ref-line glow-fucsia" style="font-size:clamp(1.1rem,3vw,2rem);font-weight:700;display:block;margin-bottom:1.5em;">LA BRECHA SE CIERRA.</span>
+        <span class="ref-years">VEINTIÚN AÑOS EN LA SUPERFICIE.</span>
+        <span class="ref-years">OCHO AÑOS EN EL CENTRO.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-bg"></div>
+  <div class="footer-border-top"></div>
+  <div class="corner-dec tl"></div>
+  <div class="corner-dec tr"></div>
+
+  <div class="footer-title">
+    <span class="footer-a">A </span><span class="footer-las">LAS</span><span class="footer-8"> 8</span>
+  </div>
+
+  <div class="footer-tagline">
+    <span class="accent">NO COMPITE CON JUGUETES ACTUALES.</span><br>
+    COMPITE CON EL RECUERDO.
+  </div>
+
+  <div class="glass-panel" style="opacity:0;pointer-events:none;height:0;padding:0;margin:0;border:none;"></div>
+</footer>
+
+<script>
+// ========== STARS CANVAS ==========
+const canvas = document.getElementById('starsCanvas');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const stars = [];
+for (let i = 0; i < 180; i++) {
+  stars.push({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: Math.random() * 2 + 0.3,
+    alpha: Math.random(),
+    speed: Math.random() * 0.015 + 0.003,
+    color: ['#00f5ff', '#ff00aa', '#ffffff', '#7b00ff', '#ff6a00'][Math.floor(Math.random() * 5)]
+  });
+}
+
+// Neon star shapes
+const neonStars = [];
+for (let i = 0; i < 12; i++) {
+  neonStars.push({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    size: Math.random() * 15 + 8,
+    alpha: Math.random() * 0.6 + 0.2,
+    speed: Math.random() * 0.01 + 0.002,
+    color: ['#00f5ff', '#ff00aa', '#ffffff', '#ff6a00'][Math.floor(Math.random() * 4)],
+    phase: Math.random() * Math.PI * 2
+  });
+}
+
+function drawStar(x, y, size, color, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.shadowBlur = 15;
+  ctx.shadowColor = color;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let j = 0; j < 4; j++) {
+    const angle = (j * Math.PI) / 2;
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(angle) * size, y + Math.sin(angle) * size);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+let animFrame;
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+  const t = Date.now() * 0.001;
+  
+  stars.forEach(s => {
+    s.alpha += Math.sin(t * s.speed * 10) * 0.005;
+    s.alpha = Math.max(0.1, Math.min(1, s.alpha));
+    ctx.save();
+    ctx.globalAlpha = s.alpha * 0.7;
+    ctx.fillStyle = s.color;
+    ctx.shadowBlur = 6;
+    ctx.shadowColor = s.color;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  neonStars.forEach((s, i) => {
+    const alpha = s.alpha * (0.5 + 0.5 * Math.sin(t * s.speed * 5 + s.phase));
+    drawStar(s.x, s.y, s.size * (0.8 + 0.2 * Math.sin(t * 0.5 + i)), s.color, alpha);
+  });
+
+  animFrame = requestAnimationFrame(animate);
+}
+animate();
+
+// ========== PARTICLES ==========
+function createParticle() {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const colors = ['#ff00aa', '#00f5ff', '#7b00ff', '#ff6a00', '#ffffff'];
+  const color = colors[Math.floor(Math.random() * colors.length)];
+  p.style.cssText = `
+    left: ${Math.random() * 100}%;
+    background: ${color};
+    box-shadow: 0 0 6px ${color};
+    --drift: ${(Math.random() - 0.5) * 100}px;
+    animation-duration: ${Math.random() * 8 + 6}s;
+    animation-delay: ${Math.random() * 5}s;
+    width: ${Math.random() * 3 + 1}px;
+    height: ${Math.random() * 3 + 1}px;
+  `;
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 14000);
+}
+
+setInterval(createParticle, 800);
+
+// ========== SCROLL ANIMATIONS ==========
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+document.querySelectorAll('.fade-up, .narrative-line, .timeline-item, .ref-block').forEach(el => {
+  observer.observe(el);
+});
+
+// Staggered narrative animation
+const narrativeLines = document.querySelectorAll('.narrative-line');
+const narrativeObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const lines = entry.target.parentElement.querySelectorAll('.narrative-line');
+      lines.forEach((line, i) => {
+        setTimeout(() => line.classList.add('visible'), i * 80);
+      });
+      narrativeObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.05 });
+
+if (narrativeLines[0]) narrativeObserver.observe(narrativeLines[0]);
+
+// Timeline stagger
+const timelineItems = document.querySelectorAll('.timeline-item');
+const timelineObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), 200);
+    }
+  });
+}, { threshold: 0.1 });
+timelineItems.forEach(item => timelineObserver.observe(item));
+
+// ========== CURSOR EFFECT ==========
+document.addEventListener('mousemove', (e) => {
+  const trail = document.createElement('div');
+  trail.style.cssText = `
+    position: fixed;
+    left: ${e.clientX}px;
+    top: ${e.clientY}px;
+    width: 4px; height: 4px;
+    background: var(--fucsia);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    box-shadow: 0 0 8px var(--fucsia);
+    transform: translate(-50%, -50%);
+    transition: opacity 0.5s;
+    opacity: 1;
+  `;
+  document.body.appendChild(trail);
+  setTimeout(() => { trail.style.opacity = '0'; }, 100);
+  setTimeout(() => trail.remove(), 600);
+});
+
+// ========== TITLE GLITCH ==========
+const title8 = document.querySelector('.title-8');
+setInterval(() => {
+  if (Math.random() > 0.85) {
+    title8.style.transform = `translateX(${(Math.random()-0.5)*6}px)`;
+    title8.style.filter = 'brightness(1.5) hue-rotate(20deg)';
+    setTimeout(() => {
+      title8.style.transform = '';
+      title8.style.filter = '';
+    }, 80);
+  }
+}, 2000);
+</script>
+</body>
+</html>
